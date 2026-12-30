@@ -2,13 +2,11 @@
   "name": "globalinsurance.lk",
   "private": true,
   "scripts": {
-    "dev": "node tools/dev.js",
-    "build": "node tools/build.js",
+    "dev": "node tests/static-server.js",
     "setup:design": "bash tools/setup-design.sh",
     "test": "playwright test"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^9.6.0",

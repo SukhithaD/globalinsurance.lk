@@ -8,5 +8,5 @@ module.exports = defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: { command: 'node tools/dev.js', url: 'http://127.0.0.1:4173/index.html', reuseExistingServer: true },
+  webServer: { command: 'node tests/static-server.js', url: 'http://127.0.0.1:4173/index.html', reuseExistingServer: true },
 });
