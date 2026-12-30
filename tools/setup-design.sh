@@ -28,6 +28,15 @@ while read -r repo sha _; do
 done < tools/design-sources.txt
 for p in "${pids[@]}"; do wait "$p"; done
 
+# Kobra has no public repo; its free components come from its own registry.
+# The free tier is "personal use only": buy a licence before using it on the live site.
+kobra=$lib/kobra_free
+mkdir -p "$kobra"
+for name in ai-editor carousel command-menu conversation halftone-dots input-otp morphing-icons navigation-menu sound toast video; do
+  curl -fsSL --max-time 20 -o "$kobra/$name.json" "https://kobra.systems/r/$name.json" ||
+    echo "Kobra '$name' not downloaded (is kobra.systems reachable?)" >&2
+done
+
 count=0
 while read -r repo _ globs; do
   case $repo in ''|'#'*) continue;; esac
