@@ -1,0 +1,15 @@
+# repo  pinned-commit  skill-folders(comma separated globs, "-" = reference only)
+VoltAgent/awesome-design-md 990a5dcc995de6690a4af28ad65c2cad0b2eb475 -
+Leonxlnx/taste-skill 033b4aa63209158a6a8dd90c8a20bc2e782efbca skills/*
+emilkowalski/skills 3ee2f065beba5b627beba0217d79d17b9c2a8423 skills/*
+pbakaus/impeccable 98b3a9d307d5e2477bac5fba66b557c8728bf3ad .claude/skills/impeccable
+nextlevelbuilder/ui-ux-pro-max-skill c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6 .claude/skills/*
+Motionsites-AI/claude-skill 325d8ba22464cd21de405968d17f7bf1e4ab22ac plugins/motionsites-web-builder/skills/*
+Jakubantalik/transitions.dev cc33d357f8b58122b30d722fd08468a16ca30716 skills/*
+Jakubantalik/Libraries.dev 3ea7a872c6d1e4ce0176c52925307891dde8d855 skills/*
+flohoeller/affectui c4ca5e1f70da04c2f360736ca4cae92480dca983 skills/*
+BoardUI/boardui 8190cb4318307e7c3ed193e2a6bc6c18fcc73517 plugins/boardui/skills/*
+starc007/ui-components 98acdfa6995590b0cd58fe92e415e2b41c36deab skills/*
+cabralorenzo/bencho 53e336cf19234bfd145efec7172b885182e14640 -
+Mdx2025/horizonx-drops 243bb8943ace5a99dd8c28be62165302a70a0bee -
+kuratlielia/uiarc f2f7a341bcd6cf338df9303bef88c5b94ebcbde2 -
