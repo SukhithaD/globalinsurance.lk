@@ -46,7 +46,7 @@ export default function Hero({ poster }: { poster: string }) {
         <img className="globe-poster" src={poster} alt="" width="800" height="800" fetchpriority="high" />
         <canvas ref={earth} aria-hidden="true" />
         <canvas ref={lines} className="globe-lines" aria-hidden="true" />
-        <button ref={pin} type="button" className="pin" data-hidden aria-label="Show our office in Colombo" disabled={!ready || close} onClick={() => globe.current?.zoom(true)}><span className="pin-dot" /><span className="pin-label">Colombo</span></button>
+        <button ref={pin} type="button" className="pin" data-hidden aria-label="Show our office in Colombo" disabled={!ready || close} onClick={() => globe.current?.zoom(true)}><span className="pin-dot" /><span className="pin-label">{close ? 'GIBS' : 'Colombo'}</span></button>
       </div>
       <div className="hero-copy wrap">
         <div className="hero-messages">
@@ -62,6 +62,7 @@ export default function Hero({ poster }: { poster: string }) {
         <p>{contact.address[0]}<br />{contact.address[1]}</p>
         <a className="btn" data-press href={contact.map} target="_blank" rel="noopener"><Icon name="pin" /><span>Open in Google Maps</span></a>
       </address>
+      <small className="map-credit" data-open={close}>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture Maps</small>
       <div className="hero-controls">
         {messages.map((_, i) => <button key={i} type="button" className="dot" aria-label={`Show message ${i + 1}`} aria-current={i === index || undefined} onClick={() => setIndex(i)} />)}
         <PauseMotion />

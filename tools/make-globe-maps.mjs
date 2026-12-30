@@ -47,4 +47,4 @@ async function make(file, out, [west, south, east, north], width, spread) {
   console.log(out, `${width}px`, `${Math.round(fs.statSync(out).size / 1024)} KB`, `spread ${((spread * (east - west)) / width).toFixed(4)} degrees`);
 }
 await make('land-50m.json', 'src/assets/globe-world.webp', [-180, -90, 180, 90], 2048, 12);
-await make('land-10m.json', 'src/assets/globe-lanka.webp', [72, 2, 88, 15], 1024, 40);
+await make('land-10m.json', 'src/assets/globe-lanka.webp', [76, 4, 85, 11.5], 1440, 60);

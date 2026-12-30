@@ -38,7 +38,7 @@ button, .btn { user-select: none; }
 
 .round { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--navy); box-shadow: 0 6px 18px -8px rgb(9 31 88 / 0.35); transition: scale 420ms var(--spring), background-color 200ms ease, color 200ms ease, opacity 200ms ease; }
 .round[data-press='down'] { scale: 0.86; background: var(--blue); color: #fff; transition-duration: 80ms; }
-.round:disabled { opacity: 0.45; }
+.round:disabled { color: #a3aec4; box-shadow: none; }
 
 /* The six service icons, tinted and sized alike */
 .art { display: block; width: 62px; height: 62px; background: currentColor; mask: var(--art) center/contain no-repeat; }
@@ -82,13 +82,11 @@ button, .btn { user-select: none; }
 .globe[data-ready] .globe-poster { opacity: 0; }
 .pin { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; will-change: transform; transition: opacity 200ms ease; }
 .pin[data-hidden] { opacity: 0; visibility: hidden; }
-.pin-dot, .pin-dot::after { position: absolute; border-radius: 50%; background: var(--blue); }
+
+.pin-dot { position: absolute; border-radius: 50%; background: var(--blue); }
 .pin-dot { inset: 15px; box-shadow: 0 0 0 3px #fff; transition: transform 420ms var(--spring); }
-.pin-dot::after { content: ''; inset: 0; opacity: 0; animation: ping 3.2s ease-out infinite; }
-@keyframes ping { 0% { transform: scale(1); opacity: 0.4; } 70%, 100% { transform: scale(4.4); opacity: 0; } }
 .pin-label { position: absolute; left: 36px; top: 9px; padding: 3px 10px; border-radius: 8px; background: #fff; color: var(--navy); font-size: 13px; font-weight: 600; line-height: 20px; box-shadow: 0 6px 16px -8px rgb(9 31 88 / 0.45); transition: background-color 200ms ease, color 200ms ease, opacity 250ms ease; }
 .pin:active .pin-dot { transform: scale(0.75); }
-[data-close='true'] .pin-label { opacity: 0; }
 .hero[data-close='true'] .hero-copy { opacity: 0; visibility: hidden; }
 .zoom { position: absolute; right: max(var(--side), (100% - 1200px) / 2); bottom: 22px; display: flex; align-items: center; gap: 10px; opacity: 0; transition: opacity 400ms ease; }
 .zoom[data-ready='true'] { opacity: 1; }
@@ -96,7 +94,12 @@ button, .btn { user-select: none; }
 .zoom-hint { transition: opacity 300ms ease; }
 .globe[data-spun] ~ .zoom .zoom-hint { opacity: 0; }
 .office { position: absolute; right: max(var(--side), (100% - 1200px) / 2); top: 50%; width: 288px; padding: 26px; border-radius: 22px; background: #fff; box-shadow: 0 24px 60px -24px rgb(9 31 88 / 0.4); font-style: normal; opacity: 0; visibility: hidden; transform: translateY(calc(-50% + 14px)); transition: opacity 180ms ease, transform 180ms ease, visibility 180ms; }
-.office[data-open='true'] { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity 450ms ease 1150ms, transform 600ms var(--ease) 1150ms, visibility 0s 1150ms; }
+.office[data-open='true'] { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity 450ms ease 2500ms, transform 600ms var(--ease) 2500ms, visibility 0s 2500ms; }
+.hero[data-close='true'] .hero-controls { opacity: 0; visibility: hidden; }
+[data-close='true'] .pin-dot { transform: scale(1.3); }
+.map-credit { position: absolute; left: 50%; bottom: 10px; translate: -50% 0; padding: 2px 8px; border-radius: 6px; background: rgb(255 255 255 / 0.85); color: var(--soft-ink); font-size: 11px; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 200ms; }
+.map-credit a { text-decoration: underline; }
+.map-credit[data-open='true'] { opacity: 1; visibility: visible; transition: opacity 400ms ease 2500ms, visibility 0s 2500ms; }
 .office h2 { font-size: 19px; }
 .office p { margin: 6px 0 18px; font-size: 15px; color: var(--soft-ink); }
 .office .btn { width: 100%; justify-content: center; padding: 0 14px; min-height: 48px; font-size: 15px; gap: 8px; }
@@ -261,6 +264,7 @@ button, .btn { user-select: none; }
   .zoom { bottom: 12px; }
   .hero-copy { justify-content: flex-start; gap: 26px; padding-top: 40px; }
   .hero-controls { bottom: 12px; }
+  .map-credit { left: 12px; bottom: 24px; translate: none; font-size: 10px; }
   .trust { padding-block: 28px; }
   .trust-links { flex-direction: column; }
   .services-intro { grid-template-columns: 1fr; }
@@ -271,11 +275,10 @@ button, .btn { user-select: none; }
 }
 
 /* The pause button, and being off screen, stops every loop */
-[data-motion='paused'] .animate-marquee, [data-offscreen] .animate-marquee, [data-motion='paused'] .pin-dot::after { animation-play-state: paused !important; }
+[data-motion='paused'] .animate-marquee, [data-offscreen] .animate-marquee { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .line, [data-reveal] { transform: none !important; }
-  .pin-dot::after { animation: none; }
   .office { transition: none !important; }
   .btn, .round, .tile, .icon-art, .btn .icon, .btn::before, .tile .surface::before { transition-duration: 1ms !important; }
   [data-press] { scale: none !important; }

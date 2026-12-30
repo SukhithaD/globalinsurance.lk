@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(problems).toEqual([]));
 
 test('every link and logo works', async ({ page }) => {
-  const urls = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]:not([href^="tel"]):not([href^="mailto"]):not([href*="google.com/maps"])')].map((a) => a.href.split('#')[0]).concat([...document.images].map((i) => i.src)))]);
+  const urls = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]:not([href^="tel"]):not([href^="mailto"])')].filter((a) => a.origin === location.origin).map((a) => a.href.split('#')[0]).concat([...document.images].map((i) => i.src)))]);
   for (const url of urls) expect((await page.request.get(url)).status(), url).toBe(200);
   await expect(page.locator('.animate-marquee:not([aria-hidden="true"]) img')).toHaveCount(17);
 });
@@ -42,6 +42,8 @@ test('globe spins, zooms to the Colombo office and links to Google Maps', async 
   await page.getByRole('button', { name: 'Zoom in to our office' }).click();
   await expect(office).toBeVisible({ timeout: 6000 });
   await expect(office.getByRole('link')).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Global/);
+  await expect(page.locator('.map-credit')).toBeVisible();
+  expect(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('colombo')))).toBe(true);
   await page.keyboard.press('Escape');
   await expect(office).toBeHidden();
   await expect(page.locator('.footer a[href*="google.com/maps"]')).toContainText('Cotta Road');
