@@ -10,11 +10,14 @@ import { PauseMotion } from '../components/PauseMotion';
 import { Icon } from '../components/Icon';
 import { contact } from '../lib/services';
 import logoFile from '../../Assets/logo-header.webp';
+import posterFile from '../assets/globe-poster.png';
 import footerLogo from '../../Assets/logo.jpg';
 import font400 from '../../Assets/fonts/poppins-v23-latin-regular.woff2?url';
 import font600 from '../../Assets/fonts/poppins-v23-latin-600.woff2?url';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../../Assets/*.{png,jpg,jpeg}', { eager: true });
+const partFiles = import.meta.glob<string>('../../Assets/icons/parts/*.webp', { eager: true, query: '?url', import: 'default' });
+const iconParts = Object.fromEntries(Object.entries(partFiles).map(([path, url]) => [path.split('/').pop()!.replace('.webp', ''), url]));
 const partners = [
   ['Allianz', 'allianz-logo.png'], ['Amana Takaful Insurance', 'Amana-Takaful-logo.jpeg'], ['Ceylinco Life', 'Ceylinco.png'], ['Fairfirst Insurance', 'FairFirst.jpeg'], ['HNB Assurance', 'HNB.jpg'], ['LOLC General Insurance', 'LOLC.jpg'], ['MBSL Insurance', 'MBSL_Logo.png'], ['Orient Insurance', 'Orient_Logo.jpeg'], ['AIA', 'AIA.jpg'],
   ['Ceylinco VIP On the Spot', 'Ceylinco_VIP.jpg'], ['HNB General Insurance', 'HNB_General_Insurance.png'], ["People's Insurance", 'peoplesinsurance_logo.jpeg'], ['Softlogic Life', 'Softlogic_Life_logo.png'], ['Sanasa General Insurance', 'Sanasa_General.png'], ['Union Assurance', 'Union_Assurance_logo.png'], ['Sri Lanka Insurance', 'Sri_Lanka_Insurance_new_logo.jpg'], ['Sanasa Life Insurance', 'Sanasa-Life-Insurance-Logo.jpeg'],
@@ -24,6 +27,7 @@ const logos = await Promise.all(partners.map(async ([name, file]) => {
   return { name, src: (await getImage({ src, width: Math.min(360, src.width), format: 'webp' })).src };
 }));
 const logo = await getImage({ src: logoFile, width: 480, format: 'webp' });
+const poster = await getImage({ src: posterFile, width: 720, format: 'webp', quality: 55 });
 const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
 ---
 <!doctype html>
@@ -42,13 +46,13 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
     <a class="skip" href="#main">Skip to content</a>
     <Header client:load logo={{ src: logo.src, width: logo.attributes.width, height: logo.attributes.height }} />
     <main id="main">
-      <Hero client:load />
+      <Hero client:load poster={poster.src} />
 
       <section class="trust">
         <h2>Trusted by corporates<br /> and individuals</h2>
         <div class="trust-links">
-          <a href={contact.tel}><span class="disc"><Icon name="phone" size={22} /></span><span><small>Phone Number</small>{contact.phone}</span></a>
-          <a href={`mailto:${contact.email}`}><span class="disc"><Icon name="mail" size={22} /></span><span><small>Email Address</small>{contact.email}</span></a>
+          <a data-press href={contact.tel}><span class="disc"><Icon name="phone" size={22} /></span><span><small>Phone Number</small>{contact.phone}</span></a>
+          <a data-press href={`mailto:${contact.email}`}><span class="disc"><Icon name="mail" size={22} /></span><span><small>Email Address</small>{contact.email}</span></a>
         </div>
       </section>
 
@@ -58,7 +62,7 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
           <h2 data-reveal>Tailored solutions for<br /> every insurance need.</h2></div>
           <p class="lede" data-reveal>As an unbiased and leading insurance broker, we provide the best terms from the insurance companies registered with the regulator, which guarantees you the best rate and coverage.</p>
         </div>
-        <Services client:visible={{ rootMargin: '400px' }} />
+        <Services art={iconParts} />
       </section>
 
       <section class="partners">
@@ -76,7 +80,7 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
         <div><h2>Contact</h2><ul>
           <li><a href={contact.tel}><Icon name="phone" size={18} />{contact.phone}</a></li>
           <li><a href={`mailto:${contact.email}`}><Icon name="mail" size={18} />{contact.email}</a></li>
-          <li class="address"><Icon name="pin" size={18} /><span>89 1/1, Cotta Road, Colombo 08,<br />Sri Lanka</span></li></ul></div>
+          <li><a href={contact.map} target="_blank" rel="noopener" aria-label={`${contact.address.join(' ')} (opens Google Maps)`}><Icon name="pin" size={18} /><span>{contact.address[0]}<br />{contact.address[1]}</span></a></li></ul></div>
       </div>
       <p class="legal wrap">© 2026 GIBS Insurance. All rights reserved.</p>
     </footer>

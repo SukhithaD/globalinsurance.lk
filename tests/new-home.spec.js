@@ -13,22 +13,44 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(() => expect(problems).toEqual([]));
 
 test('every link and logo works', async ({ page }) => {
-  const urls = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]:not([href^="tel"]):not([href^="mailto"])')].map((a) => a.href.split('#')[0]).concat([...document.images].map((i) => i.src)))]);
+  const urls = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]:not([href^="tel"]):not([href^="mailto"]):not([href*="google.com/maps"])')].map((a) => a.href.split('#')[0]).concat([...document.images].map((i) => i.src)))]);
   for (const url of urls) expect((await page.request.get(url)).status(), url).toBe(200);
   await expect(page.locator('.animate-marquee:not([aria-hidden="true"]) img')).toHaveCount(17);
 });
 
-test('each service opens its own details and hands focus back', async ({ page }) => {
+test('each service tile links to the Services page and its icon plays once, then rests', async ({ page }) => {
   for (const name of SERVICES) {
-    const card = page.locator('.tile', { hasText: name });
-    await card.scrollIntoViewIfNeeded();
-    await card.click();
-    await expect(page.getByRole('dialog', { name })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Get a Quote' })).toHaveAttribute('href', 'contact.html');
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(card).toBeFocused();
+    const tile = page.locator('.tile', { hasText: name });
+    await expect(tile).toHaveAttribute('href', /^services\.html#/);
+    await tile.scrollIntoViewIfNeeded();
+    await expect(tile).not.toHaveAttribute('data-play', { timeout: 4000 });
+    await tile.dispatchEvent('pointerenter');
+    await expect(tile).toHaveAttribute('data-play', '');
+    await expect(tile).not.toHaveAttribute('data-play', { timeout: 4000 });
   }
+});
+
+test('globe spins, zooms to the Colombo office and links to Google Maps', async ({ page, isMobile }) => {
+  await expect(page.locator('.globe')).toHaveAttribute('data-ready', '', { timeout: 15000 });
+  const pin = page.locator('.pin'), office = page.locator('.office'), spot = () => pin.evaluate((e) => e.style.transform);
+  const box = await page.locator('.hero').boundingBox();
+  const x = box.x + box.width * (isMobile ? 0.55 : 0.75), y = box.y + box.height * (isMobile ? 0.75 : 0.6);
+  const xOf = (t) => Number(t.match(/translate\(([-\d.]+)/)[1]);
+  const before = xOf(await spot());
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 50, y, { steps: 6 }); await page.waitForTimeout(120); await page.mouse.up();
+  await expect.poll(async () => xOf(await spot())).toBeLessThan(before - 15);
+  await page.getByRole('button', { name: 'Zoom in to our office' }).click();
+  await expect(office).toBeVisible({ timeout: 6000 });
+  await expect(office.getByRole('link')).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Global/);
+  await page.keyboard.press('Escape');
+  await expect(office).toBeHidden();
+  await expect(page.locator('.footer a[href*="google.com/maps"]')).toContainText('Cotta Road');
+});
+
+test('scrolling is the browser\'s own', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'mouse wheel');
+  await page.mouse.move(700, 400); await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
 });
 
 test('menu works by keyboard', async ({ page, isMobile }) => {

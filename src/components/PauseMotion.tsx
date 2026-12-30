@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'preact/hooks';
 
 const EVENT = 'motion-toggle';
 /** One switch for all looping motion on the page. Every copy of the button stays in step. */

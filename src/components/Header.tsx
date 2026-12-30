@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { SharedLayoutBg } from './beui/shared-layout-bg';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { services } from '@/lib/services';
 import { Icon } from './Icon';
 
 const links = [['Home', './'], ['About Us', 'aboutus.html'], ['Contact Us', 'contact.html']] as const;
+
+/** One soft highlight slides between the menu items as the pointer moves along them. */
+function glide(row: HTMLElement, target: EventTarget | null) {
+  const item = (target as Element).closest<HTMLElement>('.nav-link');
+  if (!item || !row.contains(item)) return;
+  const a = row.getBoundingClientRect(), b = item.getBoundingClientRect();
+  row.style.setProperty('--gx', `${b.left - a.left}px`); row.style.setProperty('--gw', `${b.width}px`); row.dataset.glide = '';
+}
 
 export default function Header({ logo }: { logo: { src: string; width: number; height: number } }) {
   const [menu, setMenu] = useState(false);
@@ -38,18 +45,18 @@ export default function Header({ logo }: { logo: { src: string; width: number; h
         <button ref={menuBtn} type="button" className="menu-btn" aria-label="Menu" aria-expanded={menu} aria-controls="nav" onClick={() => setMenu(!menu)}><span /><span /></button>
         <nav id="nav" className="nav">
           <div className="nav-inner">
-            <SharedLayoutBg className="nav-row" inset={0} pillClassName="nav-pill">
+            <div className="nav-row" onPointerOver={(e) => glide(e.currentTarget, e.target)} onPointerLeave={(e) => { delete e.currentTarget.dataset.glide; }}>
               {link(links[0])}
               <div key="services" className="nav-item" onMouseLeave={() => { if (hover()) closing.current = window.setTimeout(() => setDrop(false), 140); }}
                 onMouseOver={() => { window.clearTimeout(closing.current); if (hover()) setDrop(true); }}
-                onBlur={(e) => { if (hover() && !e.currentTarget.contains(e.relatedTarget)) setDrop(false); }}>
+                onBlur={(e) => { if (hover() && !e.currentTarget.contains(e.relatedTarget as Node)) setDrop(false); }}>
                 <button ref={dropBtn} type="button" className="nav-link" aria-expanded={drop} aria-controls="services-menu" onClick={(e) => setDrop(e.detail > 0 && hover() ? true : !drop)}>Services<Icon name="chevron" size={16} /></button>
                 <div id="services-menu" className="services-menu" data-open={drop}><div className="services-menu-inner">
                   {services.map((s) => <a key={s.id} href="services.html"><span className={`art art-${s.id}`} />{s.name}</a>)}
                 </div></div>
               </div>
               {link(links[1])}{link(links[2])}
-            </SharedLayoutBg>
+            </div>
           </div>
         </nav>
       </div>

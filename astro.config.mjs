@@ -1,5 +1,5 @@
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
+import preact from '@astrojs/preact';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +33,6 @@ export default defineConfig({
   site: 'https://globalinsurance.lk',
   build: { format: 'file' },
   devToolbar: { enabled: false },
-  integrations: [react(), oldPages],
+  integrations: [preact({ compat: true }), oldPages],
   vite: { plugins: [tailwindcss()] },
 });

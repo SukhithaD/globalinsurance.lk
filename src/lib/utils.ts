@@ -1,6 +1,2 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
+/** Joins class names, skipping the ones that are switched off. */
+export const cn = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(' ');
