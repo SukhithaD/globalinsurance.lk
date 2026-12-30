@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Header from '../components/Header';
+import Hero from '../components/Hero';
+import Services from '../components/Services';
+import { Partners } from '../components/Partners';
+import { PauseMotion } from '../components/PauseMotion';
+import { Icon } from '../components/Icon';
+import { contact } from '../lib/services';
+import logoFile from '../../Assets/logo-header.webp';
+import footerLogo from '../../Assets/logo.jpg';
+import font400 from '../../Assets/fonts/poppins-v23-latin-regular.woff2?url';
+import font600 from '../../Assets/fonts/poppins-v23-latin-600.woff2?url';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../Assets/*.{png,jpg,jpeg}', { eager: true });
+const partners = [
+  ['Allianz', 'allianz-logo.png'], ['Amana Takaful Insurance', 'Amana-Takaful-logo.jpeg'], ['Ceylinco Life', 'Ceylinco.png'], ['Fairfirst Insurance', 'FairFirst.jpeg'], ['HNB Assurance', 'HNB.jpg'], ['LOLC General Insurance', 'LOLC.jpg'], ['MBSL Insurance', 'MBSL_Logo.png'], ['Orient Insurance', 'Orient_Logo.jpeg'], ['AIA', 'AIA.jpg'],
+  ['Ceylinco VIP On the Spot', 'Ceylinco_VIP.jpg'], ['HNB General Insurance', 'HNB_General_Insurance.png'], ["People's Insurance", 'peoplesinsurance_logo.jpeg'], ['Softlogic Life', 'Softlogic_Life_logo.png'], ['Sanasa General Insurance', 'Sanasa_General.png'], ['Union Assurance', 'Union_Assurance_logo.png'], ['Sri Lanka Insurance', 'Sri_Lanka_Insurance_new_logo.jpg'], ['Sanasa Life Insurance', 'Sanasa-Life-Insurance-Logo.jpeg'],
+];
+const logos = await Promise.all(partners.map(async ([name, file]) => {
+  const src = files[`../../Assets/${file}`].default;
+  return { name, src: (await getImage({ src, width: Math.min(360, src.width), format: 'webp' })).src };
+}));
+const logo = await getImage({ src: logoFile, width: 480, format: 'webp' });
+const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GIBS | Global Insurance Brokers &amp; Services (Pvt) Ltd.</title>
+    <meta name="description" content="As an unbiased and leading insurance broker, we provide the best terms from the insurance companies registered with the regulator." />
+    <meta name="theme-color" content="#f5f8fc" />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font600} as="font" type="font/woff2" crossorigin />
+    <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }</style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header client:load logo={{ src: logo.src, width: logo.attributes.width, height: logo.attributes.height }} />
+    <main id="main">
+      <Hero client:load />
+
+      <section class="trust">
+        <h2>Trusted by corporates<br /> and individuals</h2>
+        <div class="trust-links">
+          <a href={contact.tel}><span class="disc"><Icon name="phone" size={22} /></span><span><small>Phone Number</small>{contact.phone}</span></a>
+          <a href={`mailto:${contact.email}`}><span class="disc"><Icon name="mail" size={22} /></span><span><small>Email Address</small>{contact.email}</span></a>
+        </div>
+      </section>
+
+      <section class="services wrap" id="services">
+        <div class="services-intro">
+          <div><p class="kicker" data-reveal>Our Services</p>
+          <h2 data-reveal>Tailored solutions for<br /> every insurance need.</h2></div>
+          <p class="lede" data-reveal>As an unbiased and leading insurance broker, we provide the best terms from the insurance companies registered with the regulator, which guarantees you the best rate and coverage.</p>
+        </div>
+        <Services client:visible={{ rootMargin: '400px' }} />
+      </section>
+
+      <section class="partners">
+        <h2 class="wrap" data-reveal>Our Partners</h2>
+        <Partners logos={logos} />
+        <PauseMotion client:visible />
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <div class="footer-grid wrap">
+        <div><img src={mark.src} width="120" height={Math.round(120 * footerLogo.height / footerLogo.width)} alt="GIBS" loading="lazy" /><p>Trusted Insurance Brokers for Corporates &amp; Individuals</p></div>
+        <div><h2>Quick Links</h2><ul><li><a href="./">Home</a></li><li><a href="services.html">Services</a></li><li><a href="aboutus.html">About Us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+        <div><h2>Contact</h2><ul>
+          <li><a href={contact.tel}><Icon name="phone" size={18} />{contact.phone}</a></li>
+          <li><a href={`mailto:${contact.email}`}><Icon name="mail" size={18} />{contact.email}</a></li>
+          <li class="address"><Icon name="pin" size={18} /><span>89 1/1, Cotta Road, Colombo 08,<br />Sri Lanka</span></li></ul></div>
+      </div>
+      <p class="legal wrap">© 2026 GIBS Insurance. All rights reserved.</p>
+    </footer>
+    <script>import '../scripts/motion.ts';</script>
+  </body>
+</html>
