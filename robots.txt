@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /src/
+Disallow: /tools/
+Disallow: /tests/
+
+Sitemap: https://www.globalinsurance.lk/sitemap.xml
