@@ -6,7 +6,6 @@
   <title>GIBS (PVT) LTD.</title>
    <link rel="icon" type="image/png" href="Assets/logo.jpg">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -14,17 +13,18 @@
 
   <header class="navbar">
     <div class="navbar-container">
-      <img src="Assets/Logo1.png" alt="GIBS Logo" class="logo" />
-      <nav class="nav-links">
+      <a href="index.html"><img src="Assets/logo-header.webp" width="599" height="147" alt="GIBS Logo" class="logo" /></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+      <nav class="nav-links" id="navLinks">
         <a href="index.html">Home</a>
         <div class="dropdown">
-          <button class="dropbtn">Services ▾</button>
-          <div class="dropdown-content">
+          <button class="dropbtn" type="button" aria-expanded="false" aria-controls="servicesMenu">Services <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="dropdown-content" id="servicesMenu">
             <a href="services.html">All Services</a>
           </div>
         </div>
         <a href="aboutus.html">About Us</a>
-        <a href="contact.html">Contact Us</a>
+        <a href="contact.html" aria-current="page">Contact Us</a>
       </nav>
     </div>
   </header>
@@ -106,10 +106,10 @@
       <div class="footer-col">
         <h4>Contact</h4>
         
-          <ul>
-        <li>📞 +94 77 7315844</li>
-        <li>✉️ nalin@globalinsurance.lk</li>
-        <li>📍 89 1/1, Cotta Road, Colombo 08,<br>Sri Lanka</li>
+          <ul class="footer-contact">
+        <li><a href="tel:+94777315844"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+94 77 7315844</a></li>
+        <li><a href="mailto:nalin@globalinsurance.lk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>nalin@globalinsurance.lk</a></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span>89 1/1, Cotta Road, Colombo 08,<br>Sri Lanka</span></li>
       </ul>
       </div>
     </div>

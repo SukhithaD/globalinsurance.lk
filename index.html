@@ -5,62 +5,64 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>GLOBAL INSURANCE BROKERS AND SERVICES (PVT) LTD.</title>
   <link rel="icon" type="image/png" href="Assets/logo.jpg">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet"/>
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.1/dist/tailwind.min.css" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preload" href="Assets/fonts/poppins-v23-latin-600.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="Assets/hero_bg%20-%20Copy.jpeg" as="image" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
   <!-- Header -->
   <header class="navbar">
-  <div class="navbar-container">
-    <img src="Assets/Logo1.png" alt="GIBS Logo" class="logo" />
-    <nav class="nav-links">
-      <a href="#">Home</a>
-      <div class="dropdown">
-        <button class="dropbtn">Services ▾</button>
-        <div class="dropdown-content">
-          <a href="services.html">All Services</a>
+    <div class="navbar-container">
+      <a href="index.html"><img src="Assets/logo-header.webp" width="599" height="147" alt="GIBS Logo" class="logo" /></a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" aria-current="page">Home</a>
+        <div class="dropdown">
+          <button class="dropbtn" type="button" aria-expanded="false" aria-controls="servicesMenu">Services <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="dropdown-content" id="servicesMenu">
+            <a href="services.html">All Services</a>
+          </div>
         </div>
-      </div>
-      <a href="aboutus.html">About Us</a>
-      <a href="contact.html">Contact Us</a>
-    </nav>
+        <a href="aboutus.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+      </nav>
+    </div>
   </header>
 <section class="hero">
     <div class="slides">
       <div class="slide active">
-        <h1>Live Your Life<br/>We will<br/>Look after<br/>The rest</h1>
-        <a href="services.html" class="hero-btn">Explore More</a>
+        <h1 class="slide-title"><span style="--i:0">Live Your Life</span> <span style="--i:1">We will</span> <span style="--i:2">Look after</span> <span style="--i:3">The rest</span></h1>
+        <div class="hero-btn-wrap" style="--i:4"><a href="services.html" class="hero-btn">Explore More <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </div>
       <div class="slide">
-        <h1>We are<br/>Celebrating<br/>19 Years of<br/>Excellence!</h1>
-        <a href="services.html" class="hero-btn">Explore More</a>
+        <h2 class="slide-title"><span style="--i:0">We are</span> <span style="--i:1">Celebrating</span> <span style="--i:2">19 Years of</span> <span style="--i:3">Excellence!</span></h2>
+        <div class="hero-btn-wrap" style="--i:4"><a href="services.html" class="hero-btn">Explore More <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
       </div>
     </div>
     <div class="indicators">
-      <span class="dot active"></span>
-      <span class="dot"></span>
+      <button class="dot active" type="button" aria-label="Show message 1" aria-current="true"></button>
+      <button class="dot" type="button" aria-label="Show message 2"></button>
+      <button class="pause-btn" type="button" aria-pressed="false" aria-label="Pause slideshow">
+        <svg class="pause" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg>
+        <svg class="play" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg>
+      </button>
     </div>
   </section>
 
   <section class="trusted animate-on-scroll">
     <div class="trusted-left">Trusted by corporates<br/>and individuals</div>
     <div class="trusted-right">
-      <img src="Assets/email1.png" alt="Email Icon" class="email-icon"/>
-      <div>
-        <p>Email Address</p>
-        <p>nalin@globalinsurance.lk</p>
-      </div>
+      <a class="contact-link" href="tel:+94777315844"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span><small>Phone Number</small>+94 77 7315844</span></a>
+      <a class="contact-link" href="mailto:nalin@globalinsurance.lk"><span class="ring"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span><span><small>Email Address</small>nalin@globalinsurance.lk</span></a>
     </div>
   </section>
 
   <section class="our-services-section animate-on-scroll">
     <div class="services-container">
       <div class="services-left">
-        <h3 class="section-title">Our Services</h3>
-        <h2 class="services-heading">Tailored&nbsp;&nbsp;&nbsp;solutions&nbsp;&nbsp;&nbsp;for<br />every insurance need.</h2>
+        <p class="section-title">Our Services</p>
+        <h2 class="services-heading">Tailored solutions for<br />every insurance need.</h2>
 
       </div>
       <div class="services-right">
@@ -69,78 +71,66 @@
     </div>
   </section>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 p-10 bg-[#e6e6e6] animate-on-scroll">
-    <a href="services.html" class="group flex flex-col items-center text-center transition-transform duration-300 transform hover:-translate-y-1">
-      <div class="bg-white rounded-3xl p-8 shadow-md w-28 h-28 flex items-center justify-center transition duration-300 group-hover:shadow-xl"><img src="Assets/Motor.webp" alt="Motor Icon" class="w-20 h-20 object-contain" /></div>
-      <p class="mt-4 text-gray-800 font-semibold">Motor Insurance</p>
-    </a>
-    <a href="services.html" class="group flex flex-col items-center text-center transition-transform duration-300 transform hover:-translate-y-1">
-      <div class="bg-white rounded-3xl p-8 shadow-md w-28 h-28 flex items-center justify-center transition duration-300 group-hover:shadow-xl"><img src="Assets/property.webp" alt="Property Icon" class="w-20 h-20 object-contain" /></div>
-      <p class="mt-4 text-gray-800 font-semibold">Property Insurance</p>
-    </a>
-    <a href="services.html" class="group flex flex-col items-center text-center transition-transform duration-300 transform hover:-translate-y-1">
-      <div class="bg-white rounded-3xl p-8 shadow-md w-28 h-28 flex items-center justify-center transition duration-300 group-hover:shadow-xl"><img src="Assets/project.jpg" alt="Project Icon" class="w-20 h-20 object-contain" /></div>
-      <p class="mt-4 text-gray-800 font-semibold">Engineering Insurance</p>
-    </a>
-    <a href="services.html" class="group flex flex-col items-center text-center transition-transform duration-300 transform hover:-translate-y-1">
-      <div class="bg-white rounded-3xl p-8 shadow-md w-28 h-28 flex items-center justify-center transition duration-300 group-hover:shadow-xl"><img src="Assets/Health.jpg" alt="Health Icon" class="w-20 h-20 object-contain" /></div>
-      <p class="mt-4 text-gray-800 font-semibold">Personal Insurance</p>
-    </a>
-    <a href="services.html" class="group flex flex-col items-center text-center transition-transform duration-300 transform hover:-translate-y-1">
-        <div class="bg-white rounded-3xl p-8 shadow-md w-28 h-28 flex items-center justify-center transition duration-300 group-hover:shadow-xl"><img src="Assets/group.webp" alt="Group Icon" class="w-20 h-20 object-contain" /></div>
-        <p class="mt-4 text-gray-800 font-semibold">Group Insurance</p>
-    </a>
-    <a href="services.html" class="group flex flex-col items-center text-center transition-transform duration-300 transform hover:-translate-y-1">
-      <div class="bg-white rounded-3xl p-8 shadow-md w-28 h-28 flex items-center justify-center transition duration-300 group-hover:shadow-xl"><img src="Assets/Liability.webp" alt="Liability Icon" class="w-20 h-20 object-contain" /></div>
-      <p class="mt-4 text-gray-800 font-semibold">Liability & Specialty Insurance</p>
-    </a>
+  <div class="service-tiles animate-on-scroll">
+    <ul>
+      <li style="--i:0"><a href="services.html" class="service-tile"><span class="tile-icon motor"></span>Motor Insurance</a></li>
+      <li style="--i:1"><a href="services.html" class="service-tile"><span class="tile-icon property"></span>Property Insurance</a></li>
+      <li style="--i:2"><a href="services.html" class="service-tile"><span class="tile-icon engineering"></span>Engineering Insurance</a></li>
+      <li style="--i:3"><a href="services.html" class="service-tile"><span class="tile-icon personal"></span>Personal Insurance</a></li>
+      <li style="--i:4"><a href="services.html" class="service-tile"><span class="tile-icon group"></span>Group Insurance</a></li>
+      <li style="--i:5"><a href="services.html" class="service-tile"><span class="tile-icon liability"></span>Liability &amp; Specialty Insurance</a></li>
+    </ul>
   </div>
 
 <section class="partners-section animate-on-scroll">
   <h2 class="partners-heading">Our Partners</h2>
-  <div class="partners-carousel" id="partnersCarousel">
+  <div class="partners-carousel" id="partnersCarousel" tabindex="0" role="region" aria-label="Partner logos">
     <div class="carousel-track" id="carouselTrack">
       
       <!-- First Set -->
-      <div class="partner-tile"><img src="Assets/allianz-logo.png" alt="Partner 1"></div>
-      <div class="partner-tile"><img src="Assets/Amana-Takaful-logo.jpeg" alt="Partner 2"></div>
-      <div class="partner-tile"><img src="Assets/Ceylinco.png" alt="Partner 3"></div>
-      <div class="partner-tile"><img src="Assets/FairFirst.jpeg" alt="Partner 4"></div>
-      <div class="partner-tile"><img src="Assets/HNB.jpg" alt="Partner 5"></div>
-      <div class="partner-tile"><img src="Assets/LOLC.jpg" alt="Partner 6"></div>
-      <div class="partner-tile"><img src="Assets/MBSL_Logo.png" alt="Partner 7"></div>
-      <div class="partner-tile"><img src="Assets/Orient_Logo.jpeg" alt="Partner 8"></div>
-      <div class="partner-tile"><img src="Assets/AIA.jpg" alt="Partner 9"></div>
-      <div class="partner-tile"><img src="Assets/Ceylinco_VIP.jpg" alt="Partner 10"></div>
-      <div class="partner-tile"><img src="Assets/HNB_General_Insurance.png" alt="Partner 11"></div>
-      <div class="partner-tile"><img src="Assets/peoplesinsurance_logo.jpeg" alt="Partner 12"></div>
-      <div class="partner-tile"><img src="Assets/Softlogic_Life_logo.png" alt="Partner 13"></div>
-      <div class="partner-tile"><img src="Assets/Sanasa_General.png" alt="Partner 14"></div>
-      <div class="partner-tile"><img src="Assets/Union_Assurance_logo.png" alt="Partner 15"></div>
-      <div class="partner-tile"><img src="Assets/Sri_Lanka_Insurance_new_logo.jpg" alt="Partner 16"></div>
-      <div class="partner-tile"><img src="Assets/Sanasa-Life-Insurance-Logo.jpeg" alt="Partner 17"></div>
+      <div class="partner-tile"><img src="Assets/allianz-logo.png" alt="Allianz"></div>
+      <div class="partner-tile"><img src="Assets/Amana-Takaful-logo.jpeg" alt="Amana Takaful Insurance"></div>
+      <div class="partner-tile"><img src="Assets/Ceylinco.png" alt="Ceylinco Life"></div>
+      <div class="partner-tile"><img src="Assets/FairFirst.jpeg" alt="Fairfirst Insurance"></div>
+      <div class="partner-tile"><img src="Assets/HNB.jpg" alt="HNB Assurance"></div>
+      <div class="partner-tile"><img src="Assets/LOLC.jpg" alt="LOLC General Insurance"></div>
+      <div class="partner-tile"><img src="Assets/MBSL_Logo.png" alt="MBSL Insurance"></div>
+      <div class="partner-tile"><img src="Assets/Orient_Logo.jpeg" alt="Orient Insurance"></div>
+      <div class="partner-tile"><img src="Assets/AIA.jpg" alt="AIA"></div>
+      <div class="partner-tile"><img src="Assets/Ceylinco_VIP.jpg" alt="Ceylinco VIP On the Spot"></div>
+      <div class="partner-tile"><img src="Assets/HNB_General_Insurance.png" alt="HNB General Insurance"></div>
+      <div class="partner-tile"><img src="Assets/peoplesinsurance_logo.jpeg" alt="People's Insurance"></div>
+      <div class="partner-tile"><img src="Assets/Softlogic_Life_logo.png" alt="Softlogic Life"></div>
+      <div class="partner-tile"><img src="Assets/Sanasa_General.png" alt="Sanasa General Insurance"></div>
+      <div class="partner-tile"><img src="Assets/Union_Assurance_logo.png" alt="Union Assurance"></div>
+      <div class="partner-tile"><img src="Assets/Sri_Lanka_Insurance_new_logo.jpg" alt="Sri Lanka Insurance"></div>
+      <div class="partner-tile"><img src="Assets/Sanasa-Life-Insurance-Logo.jpeg" alt="Sanasa Life Insurance"></div>
 
       <!-- Duplicate Set for Seamless Loop -->
-      <div class="partner-tile"><img src="Assets/allianz-logo.png" alt="Partner 1 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Amana-Takaful-logo.jpeg" alt="Partner 2 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Ceylinco.png" alt="Partner 3 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/FairFirst.jpeg" alt="Partner 4 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/HNB.jpg" alt="Partner 5 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/LOLC.jpg" alt="Partner 6 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/MBSL_Logo.png" alt="Partner 7 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Orient_Logo.jpeg" alt="Partner 8 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/AIA.jpg" alt="Partner 9 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Ceylinco_VIP.jpg" alt="Partner 10 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/HNB_General_Insurance.png" alt="Partner 11 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/peoplesinsurance_logo.jpeg" alt="Partner 12 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Softlogic_Life_logo.png" alt="Partner 13 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Sanasa_General.png" alt="Partner 14 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Union_Assurance_logo.png" alt="Partner 15 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Sri_Lanka_Insurance_new_logo.jpg" alt="Partner 16 Repeat"></div>
-      <div class="partner-tile"><img src="Assets/Sanasa-Life-Insurance-Logo.jpeg" alt="Partner 17 Repeat"></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/allianz-logo.png" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Amana-Takaful-logo.jpeg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Ceylinco.png" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/FairFirst.jpeg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/HNB.jpg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/LOLC.jpg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/MBSL_Logo.png" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Orient_Logo.jpeg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/AIA.jpg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Ceylinco_VIP.jpg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/HNB_General_Insurance.png" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/peoplesinsurance_logo.jpeg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Softlogic_Life_logo.png" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Sanasa_General.png" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Union_Assurance_logo.png" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Sri_Lanka_Insurance_new_logo.jpg" alt=""></div>
+      <div class="partner-tile" aria-hidden=true><img src="Assets/Sanasa-Life-Insurance-Logo.jpeg" alt=""></div>
 
     </div>
   </div>
+  <button class="pause-btn" type="button" aria-pressed="false" aria-label="Pause partner logos">
+        <svg class="pause" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg>
+        <svg class="play" width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M3 1l10 6-10 6z"/></svg>
+      </button>
 </section>
 
 
@@ -166,10 +156,10 @@
     <!-- Column 3: Contact Info -->
     <div class="footer-col">
       <h4>Contact</h4>
-      <ul>
-        <li>📞 +94 77 7315844</li>
-        <li>✉️  nalin@globalinsurance.lk</li>
-        <li>📍 89 1/1, Cotta Road, Colombo 08,<br>Sri Lanka</li>
+      <ul class="footer-contact">
+        <li><a href="tel:+94777315844"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>+94 77 7315844</a></li>
+        <li><a href="mailto:nalin@globalinsurance.lk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>nalin@globalinsurance.lk</a></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg><span>89 1/1, Cotta Road, Colombo 08,<br>Sri Lanka</span></li>
       </ul>
     </div>
   </div>
@@ -186,8 +176,3 @@
   <script src="script.js"></script>
 </body>
 </html>
-
-
-
-
-

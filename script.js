@@ -1,34 +1,71 @@
 // This function runs when the page content has loaded
 document.addEventListener('DOMContentLoaded', function() {
 
+  // --- Menu (phone menu and Services dropdown, by mouse, touch or keyboard) ---
+  const menuBtn = document.querySelector('.menu-btn');
+  const navLinks = document.getElementById('navLinks');
+  const dropdown = document.querySelector('.dropdown');
+  const dropBtn = document.querySelector('.dropbtn');
+  const canHover = window.matchMedia('(hover: hover) and (min-width: 769px)');
+  function setMenu(open) {
+    navLinks.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open);
+  }
+  function setDropdown(open) {
+    dropdown.classList.toggle('open', open);
+    dropBtn.setAttribute('aria-expanded', open);
+  }
+  menuBtn.addEventListener('click', () => setMenu(!navLinks.classList.contains('open')));
+  dropBtn.addEventListener('click', (e) => {
+    // With a mouse, hovering has already opened it, so a click must not close it again
+    setDropdown(e.detail > 0 && canHover.matches ? true : !dropdown.classList.contains('open'));
+  });
+  dropdown.addEventListener('mouseenter', () => { if (canHover.matches) setDropdown(true); });
+  dropdown.addEventListener('mouseleave', () => { if (canHover.matches) setDropdown(false); });
+  dropdown.addEventListener('focusout', (e) => { if (canHover.matches && !dropdown.contains(e.relatedTarget)) setDropdown(false); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.navbar')) { setMenu(false); setDropdown(false); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (dropdown.classList.contains('open')) { setDropdown(false); dropBtn.focus(); }
+    else if (navLinks.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+  });
+
   // --- Code for the Homepage Slider ---
-  const slides = document.querySelectorAll(".slide");
-  const dots = document.querySelectorAll(".dot");
-  if (slides.length > 0 && dots.length > 0) {
-    let currentSlide = 0;
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    const slides = hero.querySelectorAll('.slide');
+    const dots = hero.querySelectorAll('.dot');
+    const pauseBtn = hero.querySelector('.pause-btn');
+    let current = 0;
+    let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let waiting = false; // true while the visitor is pointing at or using the slide
     function showSlide(index) {
-      slides.forEach((slide, i) => {
-        slide.classList.toggle("active", i === index);
-        dots[i].classList.toggle("active", i === index);
+      current = index;
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === index);
+        if (i === index) dot.setAttribute('aria-current', 'true'); else dot.removeAttribute('aria-current');
       });
     }
-    function nextSlide() {
-      currentSlide = (currentSlide + 1) % slides.length;
-      showSlide(currentSlide);
+    function setPaused(value) {
+      paused = value;
+      hero.classList.toggle('paused', value);
+      pauseBtn.setAttribute('aria-pressed', value);
     }
-    setInterval(nextSlide, 4000);
+    dots.forEach((dot, i) => dot.addEventListener('click', () => { showSlide(i); setPaused(true); }));
+    pauseBtn.addEventListener('click', () => setPaused(!paused));
+    hero.querySelector('.slides').addEventListener('mouseover', (e) => { waiting = !!e.target.closest('.hero-btn'); });
+    hero.addEventListener('mouseleave', () => { waiting = false; });
+    hero.addEventListener('focusin', () => { waiting = hero.querySelector(':focus-visible') !== null; });
+    hero.addEventListener('focusout', () => { waiting = false; });
+    setInterval(() => { if (!paused && !waiting && !document.hidden) showSlide((current + 1) % slides.length); }, 6000);
   }
 
   // --- Code for the Partners Carousel on Homepage ---
-  const partnersCarousel = document.getElementById('partnersCarousel');
-  if (partnersCarousel) {
-    const track = document.getElementById('carouselTrack');
-    partnersCarousel.addEventListener('mouseenter', () => {
-      track.style.animationPlayState = 'paused';
-    });
-    partnersCarousel.addEventListener('mouseleave', () => {
-      track.style.animationPlayState = 'running';
-    });
+  const partners = document.querySelector('.partners-section');
+  if (partners) {
+    const pauseBtn = partners.querySelector('.pause-btn');
+    pauseBtn.addEventListener('click', () => pauseBtn.setAttribute('aria-pressed', partners.classList.toggle('paused')));
   }
 
   // --- Code for the Service Page Modals ---
@@ -60,9 +97,10 @@ document.addEventListener('DOMContentLoaded', function() {
     entries.forEach((entry) => {
       if (entry.isIntersecting) {
         entry.target.classList.add('show');
+        observer.unobserve(entry.target);
       }
     });
-  });
+  }, { threshold: 0.15 });
   const animatedElements = document.querySelectorAll('.animate-on-scroll');
   animatedElements.forEach((el) => observer.observe(el));
 
@@ -112,4 +150,4 @@ function openQuoteModal() {
 function closeQuoteModal() {
   const modal = document.getElementById('quote-modal');
   if(modal) modal.style.display = 'none';
-}
+}
