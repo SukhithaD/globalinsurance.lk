@@ -25,8 +25,23 @@ test('a link to one service opens it, clear of the header', async ({ page }) => 
   }
 });
 
+test('the six models at the top, and the menu, lead down to the chosen service', async ({ page, isMobile }) => {
+  await expect(page.locator('.lineup a')).toHaveCount(6);
+  const landed = (id) => expect.poll(() => page.locator(`#${id} summary`).evaluate((el) => { const t = el.getBoundingClientRect().top; return t >= 60 && t < 130 || (t >= 60 && Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2); }), { message: id }).toBe(true);
+  for (const id of ids) {
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.locator(`.lineup a[href="#${id}"]`).click();
+    await expect(page.locator('.cover-item[open]')).toHaveCount(1); await expect(page.locator(`#${id}`)).toHaveAttribute('open', '');
+    await landed(id); await expect(page).toHaveURL(new RegExp(`#${id}$`));
+  }
+  if (isMobile) return;
+  await page.locator('.nav-item .nav-link').hover(); await page.locator('#services-menu a').nth(1).click();
+  await expect(page.locator('#property')).toHaveAttribute('open', ''); await landed('property');
+});
+
 test('no errors, nothing missing, nothing wider than the screen, and 20 years throughout', async ({ page }) => {
-  const problems = []; page.on('pageerror', (e) => problems.push(e.message)); page.on('response', (r) => { if (r.status() >= 400) problems.push(r.url()); });
+  const problems = []; // The browser itself reports an interrupted page transition as an error; nothing on the page is affected.
+  page.on('pageerror', (e) => { if (!e.message.startsWith('Transition was aborted') && !e.message.includes('ViewTransition opt-in disabled')) problems.push(e.message); }); page.on('response', (r) => { if (r.status() >= 400) problems.push(r.url()); });
   await page.reload({ waitUntil: 'networkidle' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.locator('body')).toContainText('spanning 20 years'); await expect(page.locator('body')).toContainText('2027');

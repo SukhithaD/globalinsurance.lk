@@ -286,12 +286,16 @@ button, .btn { user-select: none; }
 }
 
 /* Services page */
-.page-hero { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(100deg, #fff 20%, #eaf3fc 65%, #d6e8f9); }
-.page-hero-copy { display: flex; flex-direction: column; justify-content: center; min-height: clamp(380px, 56svh, 500px); padding-block: 56px; }
-.page-hero h1 { max-width: 13.5ch; font-size: clamp(36px, 3.9vw, 56px); color: #0b1b45; }
-.page-hero p { margin-top: 18px; text-wrap: balance; font-size: clamp(17px, 1.4vw, 20px); color: var(--soft-ink); }
-.page-hero-art { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 56%; mask: linear-gradient(90deg, transparent, #000 12%); }
-.page-hero-art img { position: absolute; left: 5%; top: 18px; width: min(60vw, 860px); max-width: none; height: auto; }
+.opening { overflow: hidden; background: linear-gradient(#fff, #ddebfd 250px); }
+.opening-copy { padding-top: clamp(44px, 5vw, 72px); text-align: center; }
+.opening h1 { max-width: 21ch; margin-inline: auto; font-size: clamp(34px, 3.9vw, 56px); color: #0b1b45; text-wrap: balance; }
+.opening p { margin-top: 16px; font-size: clamp(17px, 1.4vw, 20px); color: var(--soft-ink); text-wrap: balance; }
+.lineup { display: grid; grid-template-columns: repeat(6, 1fr); max-width: 1500px; margin: 0 auto; padding: clamp(4px, 1vw, 16px) max(1.5vw, 12px) 44px; }
+.lineup a { display: flex; flex-direction: column; align-items: center; border-radius: 16px; font-size: clamp(13px, 1.1vw, 16px); font-weight: 600; line-height: 1.35; text-align: center; color: var(--navy); transition: color 200ms ease; }
+.lineup img { width: 106%; max-width: none; height: auto; transition: transform 520ms var(--ease); animation: stand 900ms var(--ease) calc(var(--i) * 70ms) backwards; }
+.lineup span { max-width: 17ch; margin-top: 2px; }
+.lineup a:active img { transform: scale(0.97); transition-duration: 90ms; }
+@keyframes stand { from { transform: translateY(46px); } }
 .statement { padding: clamp(52px, 6vw, 84px) 0; background: #fff; }
 .statement p { max-width: 900px; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.75; text-align: center; color: #2c3956; text-wrap: pretty; }
 .cover { padding: clamp(60px, 7vw, 100px) 0; }
@@ -326,13 +330,16 @@ button, .btn { user-select: none; }
 .cover-stage img[data-on] { opacity: 1; visibility: visible; transform: none; transition: opacity 420ms ease 120ms, transform 900ms var(--ease) 120ms, visibility 0s; }
 .shot { display: none; width: 100%; max-width: 440px; height: auto; margin-bottom: 18px; border-radius: 14px; background: #ddebfd; }
 @media (hover: hover) and (pointer: fine) {
+  .lineup a:hover { color: var(--blue); }
+  .lineup a:hover img { transform: translateY(-10px) scale(1.03); }
   .cover-item summary:hover h3 { color: var(--blue); }
   .cover-item summary:hover .toggle { background: var(--blue); color: #fff; }
 }
 @media (max-width: 860px) {
-  .page-hero-copy { justify-content: flex-start; min-height: 520px; padding-block: 40px; }
-  .page-hero-art { inset: auto 0 0; width: 100%; height: 300px; mask: none; }
-  .page-hero-art img { left: 50%; top: 0; width: min(118vw, 560px); translate: -50% 0; }
+  .lineup { grid-template-columns: 1fr 1fr; gap: 14px 0; padding: 0 var(--side) 36px; }
+  .lineup a { font-size: 15px; }
+  .lineup img { width: min(104%, 250px); }
+  .lineup a:nth-child(-n+2) img { margin-top: -26px; }
   .statement p { text-align: left; }
   .cover-grid { grid-template-columns: 1fr; }
   .cover-stage { display: none; }
@@ -341,9 +348,12 @@ button, .btn { user-select: none; }
   .cover-body { padding: 2px 16px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .lineup img { animation: none; }
   .cover-stage img, .cover-item::details-content, .header-bar, .brand img { transition: none; }
 }
 @media (min-width: 600px) and (max-width: 860px) {
+  .lineup { grid-template-columns: repeat(3, 1fr); }
+  .lineup a:nth-child(-n+2) img { margin-top: 0; }
   .cover-body { display: grid; grid-template-columns: 270px 1fr; grid-template-rows: auto auto 1fr; column-gap: 26px; justify-items: start; }
   .shot { grid-row: 1 / span 3; margin: 0; }
 }

@@ -6,10 +6,6 @@ import { Icon } from '../components/Icon';
 import { IconArt } from '../components/IconArt';
 import { services } from '../lib/services';
 import { art } from '../lib/art';
-import modelFile from '../assets/model.png';
-
-const [large, middle, small] = await Promise.all([1500, 1200, 900].map((width) => getImage({ src: modelFile, width, format: 'webp', quality: 80 })));
-const model = { src: large.src, srcset: `${small.src} 900w, ${middle.src} 1200w, ${large.src} 1500w`, width: modelFile.width, height: modelFile.height };
 
 // One picture for each service, prepared by tools/make-service-pictures.py.
 const alt: Record<string, string> = {
@@ -21,14 +17,22 @@ const pictures = Object.fromEntries(await Promise.all(services.map(async ({ id }
   const [big, little] = await Promise.all([1200, 680].map((width) => getImage({ src: files[`../assets/services/${id}.webp`].default, width, format: 'webp', quality: 78 })));
   return [id, { src: big.src, srcset: `${little.src} 680w, ${big.src} 1200w`, width: 1200, height: 1200, alt: alt[id], loading: 'lazy', decoding: 'async' }] as const;
 })));
+// The same six, cut out and standing on one line, for the top of the page.
+const cutouts = import.meta.glob<{ default: ImageMetadata }>('../assets/lineup/*.webp', { eager: true });
+const small = Object.fromEntries(await Promise.all(services.map(async ({ id }) => {
+  const [big, little] = await Promise.all([520, 340].map((width) => getImage({ src: cutouts[`../assets/lineup/${id}.webp`].default, width, format: 'webp', quality: 78 })));
+  return [id, { src: big.src, srcset: `${little.src} 340w, ${big.src} 520w`, width: 720, height: 780, alt: '' }] as const;
+})));
 ---
 <Page current="Services" title="Insurance Services | GIBS (Pvt) Ltd." description="Motor, property, engineering, personal, group and liability insurance under one roof, with a team that guides you from choosing a policy to making a claim.">
-  <section class="page-hero">
-    <div class="page-hero-art" aria-hidden="true"><img {...model} sizes="(max-width: 860px) min(118vw, 560px), min(60vw, 860px)" alt="" fetchpriority="high" /></div>
-    <div class="wrap page-hero-copy">
+  <section class="opening">
+    <div class="wrap opening-copy">
       <h1>Insurance Solutions For All, Under One Roof</h1>
       <p>Live your Life! We will look after the rest.</p>
     </div>
+    <nav class="lineup" aria-label="The six services">
+      {services.map((s, i) => <a href={`#${s.id}`} style={{ '--i': i }}><img {...small[s.id]} sizes="(max-width: 860px) 46vw, 17vw" /><span>{s.name}</span></a>)}
+    </nav>
   </section>
 
   <section class="statement">
