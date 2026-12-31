@@ -10,7 +10,8 @@ function glide(row: HTMLElement, target?: EventTarget | null) {
   const item = target ? (target as Element).closest<HTMLElement>('.nav-link') : row.querySelector<HTMLElement>('.nav-link[aria-current]');
   if (!item || !row.contains(item)) return;
   const a = row.getBoundingClientRect(), b = item.getBoundingClientRect();
-  row.style.setProperty('--gx', `${b.left - a.left}px`); row.style.setProperty('--gw', `${b.width}px`); row.dataset.glide = '';
+  const more = item.nextElementSibling ? 12 : 0; // the Services link leaves room for its arrow
+  row.style.setProperty('--gx', `${b.left - a.left}px`); row.style.setProperty('--gw', `${b.width - more}px`); row.dataset.glide = '';
 }
 
 export default function Header({ logo, current, art }: { logo: { src: string; width: number; height: number }; current: string; art: Record<string, string> }) {
@@ -54,7 +55,8 @@ export default function Header({ logo, current, art }: { logo: { src: string; wi
               <div key="services" className="nav-item" onMouseLeave={() => { if (hover()) closing.current = window.setTimeout(() => setDrop(false), 140); }}
                 onMouseOver={() => { window.clearTimeout(closing.current); if (hover()) setDrop(true); }}
                 onBlur={(e) => { if (hover() && !e.currentTarget.contains(e.relatedTarget as Node)) setDrop(false); }}>
-                <button ref={dropBtn} type="button" className="nav-link" aria-current={current === 'Services' || undefined} aria-expanded={drop} aria-controls="services-menu" onClick={(e) => setDrop(e.detail > 0 && hover() ? true : !drop)}>Services<Icon name="chevron" size={16} /></button>
+                <a href="services.html" className="nav-link" aria-current={current === 'Services' ? 'page' : undefined}>Services</a>
+                <button ref={dropBtn} type="button" className="nav-more" aria-label="Show all six services" aria-expanded={drop} aria-controls="services-menu" onClick={(e) => setDrop(e.detail > 0 && hover() ? true : !drop)}><Icon name="chevron" size={16} /></button>
                 <div id="services-menu" className="services-menu" data-open={drop}><div className="services-menu-inner">
                   {services.map((s, i) => <a key={s.id} data-icon={s.id} style={{ '--i': i }} href={`services.html#${s.id}`} onClick={() => { setDrop(false); setMenu(false); }}><IconArt id={s.id} art={art} />{s.name}</a>)}
                 </div></div>

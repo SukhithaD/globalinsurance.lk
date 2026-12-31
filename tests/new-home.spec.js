@@ -84,9 +84,18 @@ test('scrolling is the browser\'s own', async ({ page, isMobile }) => {
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(300);
 });
 
+test('Services in the menu goes to the Services page, and its arrow shows all six', async ({ page, isMobile }) => {
+  if (isMobile) await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  const link = page.locator('#nav').getByRole('link', { name: 'Services', exact: true });
+  if (isMobile) await page.getByRole('button', { name: 'Show all six services' }).click(); else await link.hover();
+  await expect(page.locator('#services-menu').getByRole('link').last()).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/services\.html$/);
+});
+
 test('menu works by keyboard', async ({ page, isMobile }) => {
   if (isMobile) await page.getByRole('button', { name: 'Menu' }).press('Enter');
-  const services = page.getByRole('button', { name: 'Services', exact: true });
+  const services = page.getByRole('button', { name: 'Show all six services' });
   await services.press('Enter');
   await expect(page.locator('#services-menu').getByRole('link')).toHaveCount(6);
   await expect(page.locator('#services-menu').getByRole('link').first()).toBeVisible();
