@@ -1,0 +1,14 @@
+---
+// The values floor of the building: three plinths, and the object on each that makes one movement as it is reached.
+// `only` draws one of them alone; phones see one plinth at a time.
+import arrow from '../assets/building/arrow.webp';
+import umbrella from '../assets/building/umbrella.webp';
+import telescope from '../assets/building/telescope.webp';
+const { scene, sizes, only } = Astro.props;
+const has = (n: number) => only === undefined || only === n;
+---
+<div class="ab-scene"><img {...scene} sizes={sizes} alt="" loading="lazy" />
+  {has(0) && <i class="ab-moving ab-telescope" data-play style="--n:12"><img src={telescope.src} width={telescope.width} height={telescope.height} alt="" loading="lazy" /></i>}
+  {has(1) && <img class="ab-arrow" data-play src={arrow.src} width={arrow.width} height={arrow.height} alt="" loading="lazy" />}
+  {has(2) && <i class="ab-moving ab-umbrella" data-play style="--n:14"><img src={umbrella.src} width={umbrella.width} height={umbrella.height} alt="" loading="lazy" /></i>}
+</div>

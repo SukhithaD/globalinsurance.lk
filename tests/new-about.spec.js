@@ -24,7 +24,7 @@ test('everything said on the original page is still here, in the original order,
   await expect(page.getByRole('heading', { level: 1, name: 'Your Trusted Partner in Protection' })).toBeVisible();
   expect(await page.locator('main h2, .ab-facts h3').allTextContents()).toEqual(['About GIBS', 'Our Credentials', 'Our Vision', 'Our Mission', 'Our Commitment', 'Meet the Team', 'Gallery']);
   await expect(page.locator('main > section').last()).toHaveClass(/ab-gallery/); // the gallery comes last
-  await expect(page.locator('.ab-col img[data-photo]')).toHaveCount(12); await expect(page.locator('.ab-team img')).toHaveCount(4); await expect(page.locator('.ab-logo img')).toHaveCount(3);
+  await expect(page.locator('.ab-col img[data-photo]')).toHaveCount(12); await expect(page.locator('.ab-team .ab-portrait img')).toHaveCount(4); await expect(page.locator('.ab-facts li img')).toHaveCount(3); await expect(page.locator('.ab-scene:visible')).toHaveCount(page.viewportSize().width > 600 ? 5 : 7); // on phones vision, mission and commitment are a floor each
   await page.evaluate(() => document.querySelectorAll('main img').forEach((i) => { i.loading = 'eager'; }));
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('main img')].filter((i) => !i.naturalWidth).length)).toBe(0);
 });
@@ -67,6 +67,13 @@ test('the wall drifts by itself until it is paused', async ({ page }) => {
   await pause(page); await page.mouse.move(5, 5); await page.waitForTimeout(3500); const b = await at(); await page.waitForTimeout(500); expect(await at()).toBe(b);
 });
 
+test('frames are hung and the three objects move once, as they come into view, and end complete', async ({ page }) => {
+  const shown = (q) => page.locator(q).evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity)), film = () => page.locator('.ab-moving:visible').evaluateAll((els) => els.map((e) => { const f = e.getBoundingClientRect(), i = e.firstElementChild.getBoundingClientRect(); return Math.round((f.left - i.left) / f.width); }));
+  expect(await shown('.ab-chairman .ab-hung, .ab-arrow:visible')).toEqual(['0', '0']); expect(await film()).toEqual([0, 0]);
+  for (const q of ['.ab-values .ab-scene:visible', '.ab-chairman', '.ab-leaders']) for (const el of await page.locator(q).all()) { await el.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2100); }
+  expect(await shown('.ab-arrow:visible, .ab-chairman .ab-hung, .ab-leaders .ab-hung')).toEqual(['1', '1', '1', '1', '1']); expect(await film()).toEqual([11, 13]);
+});
+
 test('the photos pour out of the word Gallery as it is reached, and go back into it on the way up', async ({ page }) => {
   /** How much of the drawing holds photo rather than nothing. */
   const drawn = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => { const c = document.querySelector('.ab-genie'), t = document.createElement('canvas'); t.width = 64; t.height = 32; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 32); const d = g.getImageData(0, 0, 64, 32).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 40; done(n / 2048); })));
@@ -83,22 +90,22 @@ test('on every screen the photos are whole when the wall stands in the middle, a
     await expect(page.locator('.ab-room'), size).not.toHaveAttribute('data-poured', '');
     const at = await page.evaluate(() => {
       const b = (q) => document.querySelector(q).getBoundingClientRect(), wide = document.documentElement.clientWidth;
-      const seen = [...document.querySelectorAll('.ab-col:not([data-away])')].map((e) => e.getBoundingClientRect()).filter((r) => r.right > 0 && r.left < wide);
-      return { top: Math.min(...seen.map((r) => r.top)) - b('#gallery').bottom, foot: b('.ab-controls').top - Math.max(...seen.map((r) => r.bottom)), spill: document.documentElement.scrollWidth - innerWidth, sheet: b('.ab-about').top - b('.ab-open p').bottom };
+      const photo = (y) => Array.from({ length: 41 }, (_, i) => 1 + (wide - 2) * i / 40).some((x) => document.elementFromPoint(x, y)?.closest('.ab-col')); // anywhere along this line
+      return { title: photo(b('#gallery').bottom + 1), wall: photo((b('.ab-room').top + b('.ab-room').bottom) / 2 - 40), controls: photo(b('.ab-controls').top - 1), spill: document.documentElement.scrollWidth - innerWidth, roof: b('.ab-reception').top - b('.ab-roof p').bottom };
     });
-    expect(at.top, size).toBeGreaterThan(0); expect(at.foot, size).toBeGreaterThan(0); expect(at.spill, size).toBeLessThanOrEqual(0); expect(at.sheet, size).toBeGreaterThan(20);
+    expect([at.title, at.wall, at.controls], size).toEqual([false, true, false]); expect(at.spill, size).toBeLessThanOrEqual(0); expect(at.roof, size).toBeGreaterThan(150);
   }
 });
 
 test('everything is readable without scripts', async ({ browser, baseURL }) => {
   const page = await (await browser.newContext({ javaScriptEnabled: false, baseURL })).newPage(); await page.goto('/aboutus.html');
-  for (const q of ['.ab-open h1', '.ab-story p', '.ab-facts li', '.ab-values article', '.ab-chairman', '.ab-leaders li', '.ab-room']) for (const el of await page.locator(q).all()) { await expect(el).toBeVisible(); await expect(el).toHaveCSS('opacity', '1'); }
+  for (const q of ['.ab-roof h1', '.ab-story p', '.ab-facts li', '.ab-hung', '.ab-values article', '.ab-arrow:visible', '.ab-chairman', '.ab-leaders li', '.ab-room']) for (const el of await page.locator(q).all()) { await expect(el).toBeVisible(); await expect(el).toHaveCSS('opacity', '1'); }
   expect(await page.locator('.ab-col').evaluateAll((els) => els.every((e) => getComputedStyle(e).transform === 'none'))).toBe(true);
 });
 
 for (const reducedMotion of ['no-preference', 'reduce']) test(`accessible (motion: ${reducedMotion})`, async ({ page }) => {
   await page.emulateMedia({ reducedMotion }); await page.reload({ waitUntil: 'networkidle' }); await gallery(page); if (reducedMotion === 'no-preference') await pause(page);
-  await page.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((e) => e.setAttribute('data-seen', '')));
+  await page.evaluate(() => document.querySelectorAll('[data-reveal], [data-hang]').forEach((e) => e.setAttribute('data-seen', '')));
   // check the text as it is read, not halfway through easing in
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[data-reveal]')].every((e) => getComputedStyle(e).opacity === '1'))).toBe(true); await page.waitForTimeout(1200);
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);

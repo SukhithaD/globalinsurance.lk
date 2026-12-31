@@ -1,4 +1,5 @@
 ---
+import ValuesScene from '../components/ValuesScene.astro';
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import Page from '../layouts/Page.astro';
@@ -11,6 +12,12 @@ import wasanthaFile from '../../Assets/ceo_bg.png';
 import ircsl from '../assets/credentials/ircsl.webp';
 import sliba from '../assets/credentials/sliba.webp';
 import nccsl from '../assets/credentials/nccsl.webp';
+import roofFile from '../assets/building/roof.webp';
+import receptionFile from '../assets/building/reception.webp';
+import valuesFile from '../assets/building/values.webp';
+import boardroomFile from '../assets/building/boardroom.webp';
+import galleryFile from '../assets/building/gallery.webp';
+import markFile from '../../Assets/logo.jpg';
 import '../styles/about.css';
 
 const sized = async (src: ImageMetadata, widths: number[], quality = 82) => {
@@ -22,6 +29,9 @@ const leaders = await Promise.all([
   ['Mr. Lalith Dharmasinghe', 'Director', lalithFile, '50% 30%'], ['Mrs. Pavithra Colombage', 'Director', pavithraFile, '50% 40%'], ['Dr. Wasantha Warnasuriya', 'Chief Executive Officer', wasanthaFile, '50% 20%'],
 ].map(async ([name, role, file, at]) => ({ name, role, at, photo: await sized(file as ImageMetadata, [480, 800, 1100]) } as { name: string; role: string; at: string; photo: Awaited<ReturnType<typeof sized>> })));
 
+// The building is our own model, made in Blender (tools/building). Each floor is one wide picture that stands on the slab below it.
+const scenes = Object.fromEntries(await Promise.all(Object.entries({ roof: roofFile, reception: receptionFile, values: valuesFile, boardroom: boardroomFile, gallery: galleryFile }).map(async ([name, file]) => [name, await sized(file, [1100, 1600, 2200], 82)] as const)));
+const mark = await getImage({ src: markFile, width: 260, format: 'webp', quality: 90 });
 // The gallery photos are the originals, pixel for pixel (tools/make-gallery-photos.py), and are never shown larger than they can bear.
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.webp', { eager: true });
 const photos = ([
@@ -36,56 +46,57 @@ const values = [
 ];
 ---
 <Page current="About Us" title="About Us | GIBS (Pvt) Ltd." description="Global Insurance Brokers & Services (Pvt) Ltd was incorporated on 10th July 2007. Meet the team, our values and the projects behind 20 years as an unbiased insurance broker.">
-  <section class="ab-open">
+  <section class="ab-roof">
     <div class="wrap">
       <h1 aria-label="Your Trusted Partner in Protection">{'Your Trusted Partner in Protection'.split(' ').map((word, i) => <Fragment><span class="ab-clip" aria-hidden="true"><span style={`--i:${i}`}>{word}</span></span>{' '}</Fragment>)}</h1>
       <p>Learn more about our journey, our values, and the team dedicated to safeguarding your interests.</p>
     </div>
+    <div class="ab-scene"><img {...scenes.roof} sizes="(max-width: 860px) 1000px, 100vw" alt="" fetchpriority="high" /></div>
   </section>
 
-  <section class="ab-about wrap">
-    <div class="ab-story">
-      <h2>About GIBS</h2>
-      <p>Global Insurance Brokers &amp; Services (Pvt) Ltd was incorporated as a limited liability company on <strong>10th July 2007</strong>. As an unbiased and leading insurance broker, we provide the best terms from registered insurance companies, guaranteeing you the best rate and coverage. Our team consists of experienced, efficient, and reliable insurance professionals who have been serving the industry for <strong>over 20 years</strong>.</p>
-      <p>Our knowledge and expertise differentiate our services and provide clients with solutions to meet their key insurance challenges. <strong>With us, you are never alone!</strong></p>
-      <a class="btn" data-press href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
-    </div>
-    <aside class="ab-facts">
-      <p class="ab-years"><span class="sr-only">2007 to 2027</span><span aria-hidden="true">2007 – 20<i class="ab-reel" style="--n:2"><s>2</s><b>{[0, 1, 2].map((n) => <u>{n}</u>)}</b></i><i class="ab-reel" style="--n:20"><s>7</s><b>{Array.from({ length: 21 }, (_, n) => <u>{(n + 7) % 10}</u>)}</b></i></span></p>
-      <p>20 years of excellence</p>
-      <h3>Our Credentials</h3>
-      <ul>{([['Insurance Regulatory Commission of Sri Lanka', ircsl], ['Sri Lanka Insurance Brokers Association', sliba], ['National Chamber of Commerce of Sri Lanka', nccsl]] as const).map(([name, logo]) => <li><span class="ab-logo"><img src={logo.src} width={logo.width} height={logo.height} alt="" /></span>{name}</li>)}</ul>
-    </aside>
-  </section>
-
-  <section class="ab-values">
-    <div class="wrap">{values.map(([title, mark, text], i) => <article data-reveal style={`--i:${i * 2}`}>
-      <svg class={`ab-mark ab-${mark}`} viewBox="0 0 48 48" aria-hidden="true">
-        {mark === 'vision' && <Fragment><path pathLength="1" d="M4 24s7-13 20-13 20 13 20 13-7 13-20 13S4 24 4 24z" /><g><circle pathLength="1" cx="24" cy="24" r="6.5" /></g></Fragment>}
-        {mark === 'mission' && <Fragment><path pathLength="1" d="M35.6 16.6A17 17 0 1 1 27.4 8.4" /><path pathLength="1" d="M28.4 21.5a8 8 0 1 1-5.9-5.4" /><g><path pathLength="1" d="M20 28 33.500 14.500" /><path pathLength="1" d="M33.500 14.500V8.500L39.500 2.500V8.500H45.500L39.500 14.500z" /></g></Fragment>}
-        {mark === 'commitment' && <Fragment><path pathLength="1" d="M24 43s16-6.5 16-19.500V10.500L24 5 8 10.500V23.500C8 36.500 24 43 24 43z" /><path class="ab-tick" pathLength="1" d="m16.500 24 5.500 5.500L32 19" /></Fragment>}
-      </svg>
-      <h2>{title}</h2><p>{text}</p>
-    </article>)}</div>
-  </section>
-
-  <section class="ab-team wrap">
-    <h2 data-reveal>Meet the Team</h2>
-    <p class="ab-sub" data-reveal>Our leadership is composed of dedicated, experienced professionals.</p>
-    <article class="ab-chairman" data-reveal>
-      <div class="ab-portrait"><img {...chairman} sizes="(max-width: 860px) 92vw, 500px" alt="Mr. Nalin Dharmasinghe" loading="lazy" /></div>
-      <div class="ab-bio">
-        <h3>Mr. Nalin Dharmasinghe</h3>
-        <p class="ab-role">Chairman / Managing Director</p>
-        <p>Mr. Nalin Dharmasinghe counts <strong>over 32 years of experience</strong> in the field of insurance and has held many senior positions in the industry. He has held positions in the Sri Lanka Insurance Brokers Association (SLIBA) and was the <strong>President of the association from 2019 – 2021</strong>.</p>
-        <p>He is a <strong>Fellow Member of the Chartered Institute of Marketing</strong>, London, United Kingdom and has obtained his MBA from the Australian Institute of Business Studies. Furthermore, he earned his Bsc Degree from the University of Colombo, Sri Lanka in Double Mathematics.</p>
-        <p>Having held senior positions in several leading insurance companies in Sri Lanka in the past has helped him to gain an excellent in depth knowledge of the behaviour of the insurance companies and the underwriters. Also, he is maintaining a <strong>strong business relationship with overseas re-insurers</strong> which assists him to negotiate at the time of arranging re-insurance facilities.</p>
+  <section class="ab-floor ab-reception">
+    <div class="wrap ab-about">
+      <div class="ab-story">
+        <h2 data-reveal>About GIBS</h2>
+        <p data-reveal>Global Insurance Brokers &amp; Services (Pvt) Ltd was incorporated as a limited liability company on <strong>10th July 2007</strong>. As an unbiased and leading insurance broker, we provide the best terms from registered insurance companies, guaranteeing you the best rate and coverage. Our team consists of experienced, efficient, and reliable insurance professionals who have been serving the industry for <strong>over 20 years</strong>.</p>
+        <p data-reveal>Our knowledge and expertise differentiate our services and provide clients with solutions to meet their key insurance challenges. <strong>With us, you are never alone!</strong></p>
+        <a class="btn" data-press data-reveal href="contact.html"><span>Contact Us</span><Icon name="arrow" /></a>
       </div>
-    </article>
-    <ul class="ab-leaders">{leaders.map((l, i) => <li data-reveal style={`--i:${i * 2}`}><div class="ab-portrait"><img {...l.photo} sizes="(max-width: 860px) 40vw, 380px" style={`object-position:${l.at}`} alt={l.name} loading="lazy" /></div><div><h3>{l.name}</h3><p class="ab-role">{l.role}</p></div></li>)}</ul>
+      <div class="ab-facts">
+        <p class="ab-years" data-reveal><span class="sr-only">2007 to 2027</span><span aria-hidden="true">2007 – 20<i class="ab-reel" style="--n:2"><s>2</s><b>{[0, 1, 2].map((n) => <u>{n}</u>)}</b></i><i class="ab-reel" style="--n:20"><s>7</s><b>{Array.from({ length: 21 }, (_, n) => <u>{(n + 7) % 10}</u>)}</b></i></span></p>
+        <p data-reveal>20 years of excellence</p>
+        <h3 data-reveal>Our Credentials</h3>
+        <ul>{([['Insurance Regulatory Commission of Sri Lanka', ircsl], ['Sri Lanka Insurance Brokers Association', sliba], ['National Chamber of Commerce of Sri Lanka', nccsl]] as const).map(([name, logo], i) => <li data-hang style={`--i:${i}`}><span class="ab-hung"><img src={logo.src} width={logo.width} height={logo.height} alt="" /></span>{name}</li>)}</ul>
+      </div>
+    </div>
+    <div class="ab-scene"><img {...scenes.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-sign" src={mark.src} width={mark.attributes.width} height={mark.attributes.height} alt="" loading="lazy" /></div>
   </section>
 
-  <section class="ab-gallery" aria-roledescription="carousel" aria-labelledby="gallery">
+  <section class="ab-floor ab-values">
+    <div class="wrap">{values.map(([title, , text], i) => <article><div data-reveal style={`--i:${i * 2}`}><h2>{title}</h2><p>{text}</p></div><div class="ab-window" style={`--at:${[16.1, 50, 83.9][i]}%`}><ValuesScene scene={scenes.values} sizes="330vw" only={i} /></div></article>)}</div>
+    <ValuesScene scene={scenes.values} sizes="100vw" />
+  </section>
+
+  <section class="ab-floor ab-team">
+    <div class="wrap">
+      <h2 data-reveal>Meet the Team</h2>
+      <p class="ab-sub" data-reveal>Our leadership is composed of dedicated, experienced professionals.</p>
+      <article class="ab-chairman">
+        <div class="ab-hung ab-portrait" data-hang><img {...chairman} sizes="(max-width: 860px) 84vw, 440px" alt="Mr. Nalin Dharmasinghe" loading="lazy" /></div>
+        <div class="ab-bio" data-reveal>
+          <h3>Mr. Nalin Dharmasinghe</h3>
+          <p class="ab-role">Chairman / Managing Director</p>
+          <p>Mr. Nalin Dharmasinghe counts <strong>over 32 years of experience</strong> in the field of insurance and has held many senior positions in the industry. He has held positions in the Sri Lanka Insurance Brokers Association (SLIBA) and was the <strong>President of the association from 2019 – 2021</strong>.</p>
+          <p>He is a <strong>Fellow Member of the Chartered Institute of Marketing</strong>, London, United Kingdom and has obtained his MBA from the Australian Institute of Business Studies. Furthermore, he earned his Bsc Degree from the University of Colombo, Sri Lanka in Double Mathematics.</p>
+          <p>Having held senior positions in several leading insurance companies in Sri Lanka in the past has helped him to gain an excellent in depth knowledge of the behaviour of the insurance companies and the underwriters. Also, he is maintaining a <strong>strong business relationship with overseas re-insurers</strong> which assists him to negotiate at the time of arranging re-insurance facilities.</p>
+        </div>
+      </article>
+      <ul class="ab-leaders">{leaders.map((l, i) => <li data-hang style={`--i:${i}`}><div class="ab-hung ab-portrait"><img {...l.photo} sizes="(max-width: 860px) 40vw, 260px" style={`object-position:${l.at}`} alt={l.name} loading="lazy" /></div><div><h3>{l.name}</h3><p class="ab-role">{l.role}</p></div></li>)}</ul>
+    </div>
+    <div class="ab-scene"><img {...scenes.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
+  </section>
+
+  <section class="ab-floor ab-gallery" aria-roledescription="carousel" aria-labelledby="gallery">
     <h2 id="gallery">Gallery</h2>
     <div class="ab-room"><div class="ab-turn"><div class="ab-wall">
       {photos.map((top, c) => { const low = photos[(c + 6) % 12]; return (
@@ -97,10 +108,11 @@ const values = [
     <canvas class="ab-genie" aria-hidden="true"></canvas>
     <div class="ab-controls">
       <button type="button" class="round" data-press data-turn="-1" aria-label="Turn to the previous photos"><Icon name="arrow" size={20} /></button>
-      <PauseMotion client:visible />
+      <PauseMotion client:idle />
       <button type="button" class="round" data-press data-turn="1" aria-label="Turn to the next photos"><Icon name="arrow" size={20} /></button>
     </div>
+    <div class="ab-scene"><img {...scenes.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
   </section>
-  <noscript><style is:inline>.ab-room:not([data-ready]) { overflow-x: auto; height: auto; opacity: 1; animation: none; } .ab-turn, .ab-wall, .ab-col { position: static; transform: none; margin: 0; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-controls { display: none; }</style></noscript>
+  <noscript><style is:inline>[data-hang] .ab-hung, .ab-hung[data-hang], .ab-arrow { opacity: 1 !important; } .ab-moving img { transform: translateX(calc((1 / var(--n) - 1) * 100%)) !important; } .ab-room:not([data-ready]) { overflow-x: auto; height: auto; opacity: 1; animation: none; } .ab-turn, .ab-wall, .ab-col { position: static; transform: none; margin: 0; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-controls { display: none; }</style></noscript>
   <script>import '../scripts/about.ts';</script>
 </Page>

@@ -1,72 +1,94 @@
-/* About Us. Every name starts with "ab-", so nothing here can touch another page.
-   Text comes in the same sizes as on the Homepage and Services: h1, h2, h3 and one body size. */
-.ab-open { padding: clamp(44px, 5vw, 76px) 0 clamp(150px, 14vw, 206px); text-align: center; background: linear-gradient(#fff, #dbe9f8 62%, var(--page)); }
-.ab-open h1 { font-size: clamp(34px, 3.9vw, 58px); color: #0b1b45; text-wrap: balance; }
-.ab-open p { max-width: 60ch; margin: 16px auto 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; color: #41506f; text-wrap: balance; }
+/* About Us: the GIBS building, cut open like an architect's model. Each section is a floor; its words, frames and photos hang
+   on the wall, and the picture below them stands on the slab. Every name starts with "ab-", so nothing here touches another page.
+   Text comes in the sizes and colours of the Services page. */
+.ab-roof { position: relative; overflow: clip; text-align: center; background: linear-gradient(#fff, #e3edf6 150px, #dfeaf4 60%, #e6eef6); }
+.ab-roof .wrap { padding-top: clamp(48px, 5.4vw, 84px); }
+.ab-roof h1 { font-size: clamp(34px, 3.9vw, 58px); color: #0b1b45; }
+.ab-roof p { max-width: 60ch; margin: 16px auto 0; font-size: clamp(17px, 1.4vw, 20px); color: #41506f; text-wrap: balance; }
 /* Words rise into place as they sharpen: after Arc UI's TextReveal (uiarc.dev, MIT, (c) 2026 Elia Kuratli). */
 .ab-clip { display: inline-block; vertical-align: top; padding: 0.1em 0.16em 0.24em; margin: -0.1em -0.16em -0.24em; mask-image: linear-gradient(#000 calc(100% - 0.18em), transparent); }
 .ab-clip > span { display: inline-block; animation: ab-rise 620ms var(--ease) calc(var(--i) * 60ms) backwards; }
 @keyframes ab-rise { from { transform: translateY(0.34em); opacity: 0; filter: blur(6px); } }
 
-:where(.ab-story, .ab-values, .ab-bio, .ab-leaders, .ab-facts) :where(p, li), .ab-sub { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.75; color: #33405f; text-wrap: pretty; }
-:is(.ab-story, .ab-bio) strong { font-weight: 600; color: #0b1b45; }
-.ab-story h2, .ab-team > h2, .ab-gallery > h2 { font-size: clamp(29px, 3vw, 42px); color: #0b1b45; }
-.ab-values h2, .ab-facts h3, .ab-bio h3, .ab-leaders h3 { font-size: clamp(20px, 1.6vw, 23px); line-height: 1.35; letter-spacing: 0; color: #0b1b45; }
+/* the wall, in the shade right under the slab above and lighter further down */
+.ab-floor { position: relative; overflow: clip; --wall: #eff2f7; --floor: linear-gradient(#d3dae4, #e4e9f0 26px, var(--wall) 190px); background: var(--floor); }
+.ab-floor > .wrap { position: relative; z-index: 1; padding-top: clamp(72px, 8vw, 116px); }
+.ab-scene { position: relative; left: 50%; width: 100%; min-width: 1000px; translate: -50% 0; pointer-events: none; }
+.ab-scene > img:first-child { display: block; width: 100%; height: auto; }
+.ab-floor .ab-scene > img:first-child { mask: linear-gradient(transparent, #000 40%); }
+.ab-reception .ab-scene { margin-top: -34px; }
 
-/* About GIBS: the story, with the facts beside it. One sheet that rises over the opening. */
-.ab-about { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-top: calc(clamp(96px, 9.4vw, 140px) * -1); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px -44px rgb(9 31 88 / 0.45); animation: ab-sheet 700ms var(--ease) 180ms backwards; }
-@keyframes ab-sheet { from { transform: translateY(26px); opacity: 0; } }
-.ab-story { padding: clamp(36px, 4.2vw, 62px); }
+.ab-floor h2 { font-size: clamp(28px, 3.2vw, 46px); color: #0b1b45; }
+.ab-floor h3, .ab-floor article h2 { font-size: clamp(20px, 1.7vw, 24px); line-height: 1.25; color: #0b1b45; }
+.ab-floor :is(p, li) { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.75; color: #2c3956; text-wrap: pretty; }
+.ab-floor strong { font-weight: 600; color: #0b1b45; }
+/* What hangs on the wall: an oak frame (tools/building/frame.py, cut in nine), a white mount with a bevelled opening, and the
+   shadow of the same light that falls into the rooms. --oak is the width of the moulding, --mount of the white around the picture. */
+.ab-hung { --oak: 14px; --mount: 18px; position: relative; padding: calc(var(--oak) + var(--mount)); background: #fbfcfe; box-shadow: 1px 2px 2px rgb(38 50 84 / 0.30), 5px 8px 9px -1px rgb(52 64 96 / 0.26), 16px 24px 30px -8px rgb(52 64 96 / 0.30); }
+.ab-hung::after { content: ""; position: absolute; inset: 0; border: calc(var(--oak) * 1.5) solid transparent; border-image: url("../assets/building/frame.webp") 72 stretch; pointer-events: none; }
+
+/* it is hung as you arrive: it drops the last few millimetres and swings once on its nail */
+:is([data-hang] .ab-hung, .ab-hung[data-hang]) { transform-origin: 50% -30px; }
+[data-hang]:not([data-seen]):is(.ab-hung), [data-hang]:not([data-seen]) .ab-hung { opacity: 0; }
+[data-hang][data-seen]:is(.ab-hung), [data-hang][data-seen] .ab-hung { animation: ab-hang 1100ms ease-out calc(var(--i, 0) * 110ms) backwards; }
+@keyframes ab-hang { 0% { opacity: 0; transform: translateY(-16px) rotate(2.4deg); } 28% { opacity: 1; transform: translateY(0) rotate(-1.5deg); } 52% { transform: rotate(0.8deg); } 76% { transform: rotate(-0.3deg); } }
+
+.ab-about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 48px clamp(48px, 8vw, 116px); }
 .ab-story p { margin-top: 20px; }
-.ab-story .btn { margin-top: 32px; }
-.ab-facts { display: flex; flex-direction: column; padding: clamp(36px, 4.2vw, 62px) clamp(28px, 3.4vw, 50px); background: var(--navy); }
-.ab-facts p, .ab-facts li { color: #e3eafd; }
-.ab-facts .ab-years { font-size: clamp(29px, 3vw, 42px); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #fff; }
+.ab-story .btn { margin-top: 30px; }
 /* The year rolls on from 2007 to 2027: after Arc UI's SlotText (MIT). */
-.ab-reel { position: relative; display: inline-block; height: 1.3em; overflow: hidden; vertical-align: top; font-style: normal; mask-image: linear-gradient(transparent 2%, #000 22%, #000 78%, transparent 98%); }
+.ab-floor .ab-years { font-size: clamp(28px, 3.2vw, 46px); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; color: var(--blue); }
+.ab-reel { position: relative; display: inline-block; height: 1.2em; overflow: hidden; vertical-align: top; font-style: normal; mask-image: linear-gradient(transparent 2%, #000 22%, #000 84%, transparent 98%); }
 .ab-reel s { visibility: hidden; } /* keeps the place exactly as wide as the last figure */
-.ab-reel b { position: absolute; inset: 0 -0.2em auto; text-align: center; font-weight: inherit; transform: translateY(calc(var(--n) * -1.3em)); animation: ab-roll 2200ms cubic-bezier(0.5, 0, 0.1, 1) 500ms backwards; }
-.ab-reel u { display: block; height: 1.3em; text-decoration: none; }
+.ab-reel b { position: absolute; inset: 0 -0.2em auto; text-align: center; font-weight: inherit; transform: translateY(calc(var(--n) * -1.2em)); }
+.ab-reel u { display: block; height: 1.2em; text-decoration: none; }
+.ab-years[data-seen] .ab-reel b { animation: ab-roll 2200ms cubic-bezier(0.5, 0, 0.1, 1) 200ms backwards; }
 @keyframes ab-roll { from { transform: none; } }
-.ab-facts h3 { margin-top: auto; padding-top: 40px; color: #fff; }
-.ab-facts ul { margin-top: 18px; }
-.ab-facts li { display: flex; align-items: center; gap: 18px; line-height: 1.5; }
-.ab-facts li + li { margin-top: 14px; }
-.ab-logo { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 16px; background: #fff; }
-.ab-logo img { width: auto; height: auto; max-width: 56px; max-height: 60px; }
+.ab-facts h3 { margin-top: 34px; }
+.ab-facts ul { display: grid; gap: 20px; margin-top: 22px; }
+.ab-facts li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: center; line-height: 1.5; }
+.ab-facts .ab-hung { --oak: 7px; --mount: 9px; display: grid; place-items: center; width: 104px; height: 104px; }
+.ab-facts img { width: auto; height: auto; max-width: 62px; max-height: 66px; }
 
-/* Vision, mission, commitment */
-.ab-values { padding-block: clamp(64px, 7.5vw, 112px); }
-.ab-values .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.7vw, 24px); }
-.ab-values article { padding: clamp(28px, 2.8vw, 42px); border-radius: 22px; background: #fff; box-shadow: 0 10px 30px -18px rgb(9 31 88 / 0.18); }
-.ab-values h2 { margin-top: 24px; }
-.ab-values p { margin-top: 10px; }
-/* the icons draw themselves as they are reached, and each makes one small movement under the pointer */
-.ab-mark { display: block; width: 60px; height: 60px; margin-left: -4px; overflow: visible; fill: none; stroke: var(--navy); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.ab-mark :is(path, circle) { stroke-dasharray: 1 2; transition: stroke-dashoffset 1100ms cubic-bezier(0.65, 0, 0.15, 1) 250ms; }
-.ab-mark g { transform-origin: 24px 24px; }
-[data-reveal]:not([data-seen]) .ab-mark :is(path, circle) { stroke-dashoffset: 1.02; stroke-opacity: 0; }
+.ab-values .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(32px, 5vw, 72px); }
+.ab-values p { margin-top: 12px; }
+.ab-window { display: none; }
+.ab-values > .ab-scene { min-width: 0; }
+/* The sign behind the reception desk, and three objects that each make one movement as you arrive (tools/building/objects.py).
+   Their places are read off the model, as shares of the picture. */
+.ab-sign { position: absolute; left: 81.2%; top: 22%; width: 6.4%; height: auto; translate: -50% 0; box-shadow: 3px 6px 10px -3px rgb(20 14 6 / 0.55); }
+.ab-arrow { --l: 47.909%; --b: 46.974%; --wd: 10.036%; --hg: 27.101%; }
+.ab-umbrella { --l: 74.252%; --b: 23.788%; --wd: 25.748%; --hg: 53.599%; }
+.ab-telescope { --l: 6.931%; --b: 23.788%; --wd: 22.580%; --hg: 53.599%; }
+.ab-moving, .ab-arrow { position: absolute; left: var(--l); bottom: var(--b); width: var(--wd); height: var(--hg); }
+.ab-moving { overflow: hidden; }
+.ab-moving img { display: block; width: calc(var(--n) * 100%); max-width: none; height: 100%; transform: translateX(calc((1 / var(--n) - 1) * 100%)); } /* a strip of film; the last picture stays */
+.ab-moving:not([data-seen]) img { transform: none; }
+.ab-moving[data-seen] img { animation: 1100ms steps(11) 250ms backwards ab-film; }
+.ab-umbrella[data-seen] img { animation-timing-function: steps(13); animation-duration: 900ms; animation-delay: 700ms; }
+@keyframes ab-film { from { transform: none; } }
+.ab-arrow:not([data-seen]) { opacity: 0; }
+.ab-arrow[data-seen] { animation: ab-fly 520ms cubic-bezier(0.5, 0, 0.9, 0.7) 500ms backwards, ab-quiver 420ms ease-out 1020ms; transform-origin: 20% 74%; }
+@keyframes ab-fly { from { opacity: 0; transform: translate(190%, -84%) scale(1.5); } 25% { opacity: 1; } }
+@keyframes ab-quiver { 15% { rotate: 2.4deg; } 40% { rotate: -1.6deg; } 65% { rotate: 0.8deg; } 85% { rotate: -0.3deg; } }
 
-/* The team */
-.ab-team { padding-block: 0 clamp(72px, 8vw, 120px); }
-.ab-team > h2, .ab-team > .ab-sub { text-align: center; }
-.ab-sub { margin-top: 12px; }
-.ab-portrait { overflow: hidden; background: #dce7f5; }
-.ab-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ab-chairman { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: clamp(32px, 3.6vw, 52px); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 10px 30px -18px rgb(9 31 88 / 0.18); }
-.ab-chairman .ab-portrait { position: relative; }
-.ab-chairman .ab-portrait img { position: absolute; inset: 0; }
-.ab-bio { padding: clamp(32px, 3.8vw, 56px); }
+.ab-team > .wrap > h2, .ab-sub { text-align: center; }
+.ab-sub { margin-top: 14px; }
+.ab-portrait { --oak: clamp(12px, 1.1vw, 17px); --mount: clamp(16px, 1.7vw, 26px); }
+.ab-leaders .ab-portrait { --oak: clamp(10px, 0.95vw, 14px); --mount: clamp(12px, 1.35vw, 20px); }
+.ab-portrait img { display: block; box-sizing: border-box; width: 100%; height: auto; object-fit: cover; border: 2px solid; border-color: #c3cad6 #e9edf2 #fff #d3d9e2; } /* the bevel of the mount */
+.ab-chairman { display: grid; grid-template-columns: minmax(0, 4.8fr) minmax(0, 7fr); gap: clamp(40px, 5.6vw, 80px); align-items: center; margin-top: clamp(40px, 4.6vw, 66px); }
+.ab-role { margin-top: 4px; }
+.ab-floor .ab-role { font-weight: 600; color: var(--blue); }
 .ab-bio p + p { margin-top: 16px; }
-.ab-bio .ab-role, .ab-leaders .ab-role { margin-top: 2px; font-weight: 600; color: var(--blue); }
-.ab-leaders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.7vw, 24px); margin-top: clamp(12px, 1.7vw, 24px); }
-.ab-leaders li { border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 10px 30px -18px rgb(9 31 88 / 0.18); }
-.ab-leaders .ab-portrait { aspect-ratio: 1; }
-.ab-leaders li > :last-child { padding: 22px clamp(20px, 2vw, 30px) 26px; }
+:is(.ab-story, .ab-values, .ab-bio) p:not(.ab-role) { text-align: justify; text-wrap: wrap; hyphens: auto; hyphenate-limit-chars: 9 4 4; }
+.ab-leaders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px); margin-top: clamp(48px, 5.4vw, 78px); }
+.ab-leaders .ab-portrait img { aspect-ratio: 1; }
+.ab-leaders h3 { margin-top: 22px; }
 
 /* The gallery, last: all twelve photos in two rows on the inside of a round wall, turned by hand. Turning and throwing
    follow Bencho's Carousel (bencho.dev, MIT, (c) 2026 Lorenzo Cabra). The visitor stands at the centre of the wall. */
-.ab-gallery { --w: clamp(210px, 19.5vw, 300px); --h: calc(var(--w) * 0.76); --gap: 16px; --block: calc(var(--h) * 2 + var(--gap)); position: relative; overflow: clip; padding: clamp(56px, 6vw, 88px) 0 clamp(48px, 5vw, 72px); background: #e6eff9; text-align: center; }
+.ab-gallery { --w: clamp(210px, 19.5vw, 300px); --h: calc(var(--w) * 0.76); --gap: 16px; --block: calc(var(--h) * 2 + var(--gap)); position: relative; overflow: clip; padding: clamp(72px, 8vw, 116px) 0 0; text-align: center; }
 .ab-room { position: relative; height: calc(var(--block) * 1.19); margin-top: clamp(20px, 2.4vw, 36px); perspective: calc(var(--w) * 4); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .ab-room:not([data-ready]) { opacity: 0; animation: ab-show 1ms 6s forwards; }
 @keyframes ab-show { to { opacity: 1; } } /* should scripts ever fail, the photos appear on their own */
@@ -84,37 +106,30 @@
 
 @media (min-width: 1700px) { .ab-room { height: calc(var(--block) * 1.36); } }
 @media (min-width: 2200px) { .ab-room { height: calc(var(--block) * 1.54); } }
-@media (hover: hover) and (pointer: fine) {
-  .ab-values article:hover .ab-mark { stroke: var(--blue); }
-  .ab-mark { transition: stroke 300ms ease; }
-  .ab-values article:hover .ab-vision g { animation: ab-look 1300ms var(--ease); }
-  .ab-values article:hover .ab-mission g { animation: ab-hit 700ms var(--ease); }
-  .ab-values article:hover .ab-tick { animation: ab-draw 700ms cubic-bezier(0.65, 0, 0.15, 1); }
-}
-@keyframes ab-look { 30% { transform: translateX(-5px); } 65% { transform: translateX(5px); } }
-@keyframes ab-hit { 0% { transform: translate(9px, -9px); opacity: 0; } 55% { transform: translate(-1.5px, 1.5px); opacity: 1; } }
-@keyframes ab-draw { from { stroke-dashoffset: 1.02; } }
-
 @media (max-width: 860px) {
-  .ab-open { padding: 36px 0 128px; }
-  .ab-open h1 { font-size: clamp(27px, 8vw, 40px); }
-  .ab-about { margin-top: -84px; }
-  .ab-about, .ab-chairman, .ab-values .wrap, .ab-leaders { grid-template-columns: minmax(0, 1fr); }
-  .ab-story, .ab-facts, .ab-bio, .ab-values article { padding: 30px 24px; }
-  .ab-facts h3 { padding-top: 30px; }
-  .ab-values article { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 20px; align-items: center; }
-  .ab-mark { width: 48px; height: 48px; margin: 0; }
-  .ab-values h2 { margin: 0; }
-  .ab-values p { grid-column: 1 / -1; margin-top: 14px; }
-  .ab-chairman .ab-portrait img { position: static; height: auto; }
-  .ab-leaders li { display: grid; grid-template-columns: 38% minmax(0, 1fr); }
-  .ab-leaders .ab-portrait { aspect-ratio: auto; min-height: 148px; position: relative; }
-  .ab-leaders .ab-portrait img { position: absolute; inset: 0; }
-  .ab-leaders li > :last-child { align-self: center; padding: 16px 20px; }
+  .ab-roof h1 { font-size: clamp(27px, 8vw, 40px); }
+  .ab-about { grid-template-columns: minmax(0, 1fr); }
+  .ab-values .wrap { column-gap: 28px; }
+  .ab-leaders { gap: 28px; }
   .ab-gallery { --w: min(58vw, 290px); --gap: 12px; }
   .ab-room { height: calc(var(--block) * 1.05); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .ab-clip > span, .ab-reel b, .ab-about, .ab-values article:hover .ab-mark * { animation: none !important; }
-  .ab-mark :is(path, circle) { transition: none; }
+/* Phones: vision, mission and commitment are a floor each, with its own plinth. */
+@media (max-width: 600px) {
+  .ab-chairman, .ab-leaders { grid-template-columns: minmax(0, 1fr); }
+  .ab-leaders li { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 22px; align-items: center; }
+  .ab-leaders h3 { margin-top: 0; }
+  .ab-leaders .ab-portrait { --oak: 7px; --mount: 7px; }
+  /* the part of each picture that tells the room: the parasol, the desk, the head of the table, a bench */
+  .ab-roof .ab-scene { width: 318vw; translate: -15.8% 0; }
+  .ab-reception .ab-scene { width: max(1000px, 268vw); translate: -81.2% 0; }
+  .ab-gallery .ab-scene { translate: -32.8% 0; }
+  .ab-values { padding: 0; background: none; }
+  .ab-values > .ab-scene { display: none; }
+  .ab-values .wrap { display: block; width: auto; max-width: none; padding: 0; }
+  .ab-values article { padding-top: 64px; background: var(--floor); }
+  .ab-values article > div:first-child { padding-inline: var(--side); }
+  .ab-window { display: flex; align-items: flex-end; height: 74vw; overflow: hidden; }
+  .ab-window .ab-scene { left: 50%; flex: none; width: 325vw; translate: calc(-1 * var(--at)) 0; }
 }
+@media (prefers-reduced-motion: reduce) { .ab-clip > span, .ab-years .ab-reel b, .ab-hung, .ab-moving img, .ab-arrow { animation: none !important; } }
