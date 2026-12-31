@@ -26,8 +26,8 @@ export const services: Service[] = [
 ];
 
 /** The key of the service that turns enquiries into emails to the address below (web3forms.com). It is meant to be public: all it can
-    do is send to that one address. As long as it is empty, the form opens the visitor's own email program, with everything filled in. */
-export const formKey = '';
+    do is send to that one address. If it is ever empty, the form opens the visitor's own email program, with everything filled in. */
+export const formKey = '94a62fa8-7e96-4ff6-b517-379429308198';
 
 export const contact = { whatsapp: 'https://wa.me/94777315844', phone: '+94 77 731 5844', tel: 'tel:+94777315844', email: 'nalin@globalinsurance.lk',
   address: ['89 1/1, Cotta Road, Colombo 08,', 'Sri Lanka'],

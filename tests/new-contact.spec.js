@@ -28,6 +28,12 @@ test('an enquiry is sent with everything in it, and the visitor is told so', asy
   await page.getByRole('button', { name: 'Write another message' }).click(); await expect(page.getByLabel('Name', { exact: true })).toBeFocused(); await expect(page.getByLabel('Message')).toHaveValue('');
 });
 
+test('the page carries its own key, so enquiries really go out, also without scripts', async ({ page }) => {
+  let sent; await page.route('https://api.web3forms.com/submit', (r) => { sent = r.request().postDataJSON(); r.fulfill({ json: { success: true } }); });
+  const form = page.locator('.ct-card form'); await expect(form).toHaveAttribute('action', 'https://api.web3forms.com/submit'); const key = await form.locator('[name="access_key"]').getAttribute('value'); expect(key).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+  await fill(page); await submit(page); await expect(page.getByRole('heading', { name: 'Thank you, Nimal' })).toBeVisible(); expect(sent.access_key).toBe(key);
+});
+
 test('when sending fails nothing is lost, there are two other ways, and trying again works', async ({ page }) => {
   let tries = 0; await page.route('https://api.web3forms.com/submit', (r) => (tries++ ? r.fulfill({ json: { success: true } }) : r.fulfill({ status: 500, json: { success: false } }))); await withKey(page); await fill(page); await submit(page);
   const alert = page.getByRole('alert'); await expect(alert).toContainText('could not be sent'); await expect(page.getByLabel('Message')).toHaveValue('I need cover for two vans.');
