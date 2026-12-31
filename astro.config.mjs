@@ -34,5 +34,5 @@ export default defineConfig({
   build: { format: 'file' },
   devToolbar: { enabled: false },
   integrations: [preact({ compat: true }), oldPages],
-  vite: { plugins: [tailwindcss()] },
+  vite: { build: { assetsInlineLimit: 0 }, plugins: [tailwindcss()] },
 });

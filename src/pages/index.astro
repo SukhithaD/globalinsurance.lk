@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import { getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import Header from '../components/Header';
 import Hero from '../components/Hero';
 import Services from '../components/Services';
@@ -10,24 +9,22 @@ import { PauseMotion } from '../components/PauseMotion';
 import { Icon } from '../components/Icon';
 import { contact } from '../lib/services';
 import logoFile from '../../Assets/logo-header.webp';
-import posterFile from '../assets/globe-poster.png';
+import modelFile from '../assets/model.png';
 import footerLogo from '../../Assets/logo.jpg';
 import font400 from '../../Assets/fonts/poppins-v23-latin-regular.woff2?url';
 import font600 from '../../Assets/fonts/poppins-v23-latin-600.woff2?url';
 
-const files = import.meta.glob<{ default: ImageMetadata }>('../../Assets/*.{png,jpg,jpeg}', { eager: true });
+const files = import.meta.glob<string>('../assets/partners/*.webp', { eager: true, query: '?url', import: 'default' });
 const partFiles = import.meta.glob<string>('../../Assets/icons/parts/*.webp', { eager: true, query: '?url', import: 'default' });
 const iconParts = Object.fromEntries(Object.entries(partFiles).map(([path, url]) => [path.split('/').pop()!.replace('.webp', ''), url]));
 const partners = [
   ['Allianz', 'allianz-logo.png'], ['Amana Takaful Insurance', 'Amana-Takaful-logo.jpeg'], ['Ceylinco Life', 'Ceylinco.png'], ['Fairfirst Insurance', 'FairFirst.jpeg'], ['HNB Assurance', 'HNB.jpg'], ['LOLC General Insurance', 'LOLC.jpg'], ['MBSL Insurance', 'MBSL_Logo.png'], ['Orient Insurance', 'Orient_Logo.jpeg'], ['AIA', 'AIA.jpg'],
   ['Ceylinco VIP On the Spot', 'Ceylinco_VIP.jpg'], ['HNB General Insurance', 'HNB_General_Insurance.png'], ["People's Insurance", 'peoplesinsurance_logo.jpeg'], ['Softlogic Life', 'Softlogic_Life_logo.png'], ['Sanasa General Insurance', 'Sanasa_General.png'], ['Union Assurance', 'Union_Assurance_logo.png'], ['Sri Lanka Insurance', 'Sri_Lanka_Insurance_new_logo.jpg'], ['Sanasa Life Insurance', 'Sanasa-Life-Insurance-Logo.jpeg'],
 ];
-const logos = await Promise.all(partners.map(async ([name, file]) => {
-  const src = files[`../../Assets/${file}`].default;
-  return { name, src: (await getImage({ src, width: Math.min(360, src.width), format: 'webp' })).src };
-}));
+const logos = partners.map(([name, file]) => ({ name, src: files[`../assets/partners/${file.replace(/\.\w+$/, '')}.webp`] }));
 const logo = await getImage({ src: logoFile, width: 480, format: 'webp' });
-const poster = await getImage({ src: posterFile, width: 720, format: 'webp', quality: 55 });
+const [large, middle, small] = await Promise.all([1500, 1200, 900].map((width) => getImage({ src: modelFile, width, format: 'webp', quality: 80 })));
+const model = { src: large.src, srcset: `${small.src} 900w, ${middle.src} 1200w, ${large.src} 1500w`, width: modelFile.width, height: modelFile.height };
 const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
 ---
 <!doctype html>
@@ -46,7 +43,7 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
     <a class="skip" href="#main">Skip to content</a>
     <Header client:load logo={{ src: logo.src, width: logo.attributes.width, height: logo.attributes.height }} />
     <main id="main">
-      <Hero client:load poster={poster.src} />
+      <Hero client:load model={model} logos={logos} />
 
       <section class="trust">
         <h2>Trusted by corporates<br /> and individuals</h2>
@@ -82,7 +79,7 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
           <li><a href={`mailto:${contact.email}`}><Icon name="mail" size={18} />{contact.email}</a></li>
           <li><a href={contact.map} target="_blank" rel="noopener" aria-label={`${contact.address.join(' ')} (opens Google Maps)`}><Icon name="pin" size={18} /><span>{contact.address[0]}<br />{contact.address[1]}</span></a></li></ul></div>
       </div>
-      <p class="legal wrap">© 2026 GIBS Insurance. All rights reserved.</p>
+      <p class="legal wrap">© 2027 GIBS Insurance. All rights reserved.</p>
     </footer>
     <script>import '../scripts/motion.ts';</script>
   </body>

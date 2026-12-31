@@ -1,52 +1,69 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { GlobeControl } from '@/lib/globe';
-import { contact } from '@/lib/services';
+import type { Globe } from '@/lib/globe';
 import { Icon } from './Icon';
 import { PauseMotion, useMotionPaused } from './PauseMotion';
 
-const messages = [['Live Your Life', 'We will', 'Look after', 'The rest'], ['We are', 'Celebrating', '19 Years of', 'Excellence!']];
+const messages = [['Live Your Life', 'We will', 'Look after', 'The rest'], ['We are', 'Celebrating', '20 Years of', 'Excellence!']];
+// Where each building stands on the model, in percent of the picture.
+const places = [
+  { id: 'property', name: 'Property Insurance', x: 31, y: 45, w: 25, h: 30 },
+  { id: 'motor', name: 'Motor Insurance', x: 24, y: 65, w: 11, h: 9 },
+  { id: 'personal', name: 'Personal Insurance', x: 34.5, y: 23, w: 23, h: 19 },
+  { id: 'group', name: 'Group Insurance', x: 62.5, y: 22.5, w: 24, h: 42 },
+  { id: 'engineering', name: 'Engineering Insurance', x: 77.5, y: 47, w: 22, h: 25 },
+];
+export interface HeroProps { model: { src: string; srcset: string; width: number; height: number }; logos: { name: string; src: string }[] }
 
-export default function Hero({ poster }: { poster: string }) {
+export default function Hero({ model, logos }: HeroProps) {
   const [index, setIndex] = useState(0);
   const [paused] = useMotionPaused();
   const [held, setHeld] = useState(false);
-  const [close, setClose] = useState(false);
   const [ready, setReady] = useState(false);
-  const stage = useRef<HTMLDivElement>(null), earth = useRef<HTMLCanvasElement>(null), lines = useRef<HTMLCanvasElement>(null), pin = useRef<HTMLButtonElement>(null);
-  const globe = useRef<GlobeControl | null>(null);
+  const stage = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), scene = useRef<HTMLDivElement>(null);
+  const globe = useRef<Globe | null>(null);
+  const world = index === 1 && ready; // without the globe, the model simply stays
 
   useEffect(() => {
-    if (paused || held || close || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (paused || held || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const t = setTimeout(() => setIndex((i) => (i + 1) % messages.length), 8000);
     return () => clearTimeout(t);
-  }, [index, paused, held, close]);
+  }, [index, paused, held]);
 
   useEffect(() => {
     let gone = false;
-    // The still picture of the globe is already showing, so the live one can wait for a quiet moment.
+    // The globe comes with the second message, so it loads quietly once the page has settled.
     const load = async () => {
       const { createGlobe } = await import('@/lib/globe');
-      const made = await createGlobe({ stage: stage.current!, earth: earth.current!, lines: lines.current!, pin: pin.current!, onZoom: setClose });
+      canvas.current?.addEventListener('webglcontextlost', () => setReady(false));
+      const made = await createGlobe(stage.current!, canvas.current!, [...stage.current!.querySelectorAll<HTMLElement>('.orbit')], logos.map((l) => l.src), setHeld);
       if (gone) made?.destroy(); else { globe.current = made; setReady(Boolean(made)); }
     };
-    if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 200);
-    return () => { gone = true; globe.current?.destroy(); };
+    // Whatever goes wrong here, the model simply stays on screen for both messages.
+    const start = () => { const go = () => load().catch(() => setReady(false)); if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 400); };
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    return () => { gone = true; removeEventListener('load', start); globe.current?.destroy(); };
   }, []);
+  useEffect(() => { globe.current?.show(world); }, [world]);
 
-  useEffect(() => {
-    if (!close) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { globe.current?.zoom(false); pin.current?.focus({ preventScroll: true }); } };
-    addEventListener('keydown', esc);
-    return () => removeEventListener('keydown', esc);
-  }, [close]);
+  // The model leans a few pixels towards the mouse.
+  const lean = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse' || paused) return;
+    scene.current!.style.setProperty('--mx', (e.clientX / innerWidth - 0.5).toFixed(3)); scene.current!.style.setProperty('--my', (e.clientY / innerHeight - 0.5).toFixed(3));
+  };
+  const hold = { onFocus: () => setHeld(true), onBlur: () => setHeld(false), onMouseEnter: () => setHeld(true), onMouseLeave: () => setHeld(false) };
 
   return (
-    <section className="hero" data-close={close}>
-      <div className="globe" ref={stage}>
-        <img className="globe-poster" src={poster} alt="" width="800" height="800" fetchpriority="high" />
-        <canvas ref={earth} aria-hidden="true" />
-        <canvas ref={lines} className="globe-lines" aria-hidden="true" />
-        <button ref={pin} type="button" className="pin" data-hidden aria-label="Show our office in Colombo" disabled={!ready || close} onClick={() => globe.current?.zoom(true)}><span className="pin-dot" /><span className="pin-label">{close ? 'GIBS' : 'Colombo'}</span></button>
+    <section className="hero" onPointerMove={lean}>
+      <div className="scene town" ref={scene} data-active={!world} inert={world}>
+        <div className="model">
+          <img src={model.src} srcset={model.srcset} sizes="(max-width: 448px) 107vw, (max-width: 860px) 480px, min(50vw, 760px)" width={model.width} height={model.height} alt="A scale model of a home with a car, a clinic, an office building and a warehouse" fetchpriority="high" />
+          {places.map((p) => <a key={p.id} className="place" href={`services.html#${p.id}`} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%`, height: `${p.h}%` }} {...hold}><span>{p.name}</span></a>)}
+        </div>
+        <div className="drift" aria-hidden="true"><div className="drift-row">{[...logos, ...logos].map((l, i) => <span className="logo-card" key={i}><img src={l.src} alt="" decoding="async" fetchpriority="low" /></span>)}</div></div>
+      </div>
+      <div className="scene world" ref={stage} data-active={world} data-ready={ready} aria-hidden="true">
+        <canvas ref={canvas} />
+        {logos.slice(0, 10).map((l) => <span className="orbit" key={l.src}><span className="logo-card"><img src={l.src} alt="" decoding="async" fetchpriority="low" draggable={false} /></span></span>)}
       </div>
       <div className="hero-copy wrap">
         <div className="hero-messages">
@@ -55,22 +72,11 @@ export default function Hero({ poster }: { poster: string }) {
             return <Tag key={m} className="hero-title" data-active={m === index} aria-hidden={m !== index}>{text.map((line, i) => <span className="line" key={line} style={{ '--i': i }}>{line} </span>)}</Tag>;
           })}
         </div>
-        <a className="btn" data-press href="services.html" onFocus={() => setHeld(true)} onBlur={() => setHeld(false)} onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}><span>Explore More</span><Icon name="arrow" /></a>
+        <a className="btn" data-press href="services.html" {...hold}><span>Explore More</span><Icon name="arrow" /></a>
       </div>
-      <address className="office" data-open={close}>
-        <h2>Registered Office</h2>
-        <p>{contact.address[0]}<br />{contact.address[1]}</p>
-        <a className="btn" data-press href={contact.map} target="_blank" rel="noopener"><Icon name="pin" /><span>Open in Google Maps</span></a>
-      </address>
-      <small className="map-credit" data-open={close}>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture Maps</small>
       <div className="hero-controls">
         {messages.map((_, i) => <button key={i} type="button" className="dot" aria-label={`Show message ${i + 1}`} aria-current={i === index || undefined} onClick={() => setIndex(i)} />)}
         <PauseMotion />
-      </div>
-      <div className="zoom" data-ready={ready}>
-        <span className="zoom-hint">{close ? '' : 'Drag to spin'}</span>
-        <button type="button" className="round" data-press aria-label="Zoom in to our office" disabled={!ready || close} onClick={() => globe.current?.zoom(true)}><Icon name="plus" /></button>
-        <button type="button" className="round" data-press aria-label="Zoom out to the world" disabled={!ready || !close} onClick={() => globe.current?.zoom(false)}><Icon name="minus" /></button>
       </div>
     </section>
   );

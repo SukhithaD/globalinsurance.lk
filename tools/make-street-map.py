@@ -1,40 +1,13 @@
-"""Draws the relief for the globe and the street map around the office.
-  python3 tools/make-relief-maps.py <folder with tiles/ and *.pkl>
-Heights and sea depths: AWS Terrain Tiles, zoom 4 (world) and 8 (Sri Lanka), saved as tiles/z_x_y.png.
-Streets, buildings, water, parks: Overture Maps 2026-12-16 (OpenStreetMap contributors, ODbL), saved as .pkl rows.
-Needs numpy, scipy, pillow, shapely."""
+"""Draws the street map around the office (src/assets/colombo.json).
+  python3 tools/make-street-map.py <folder with seg, bld, wat, use, land .pkl>
+Data: Overture Maps 2026-12-16 (OpenStreetMap contributors, ODbL). Needs numpy and shapely."""
 import json, math, pickle, sys
 from pathlib import Path
 import numpy as np
-from PIL import Image
-from scipy import ndimage
 from shapely import wkb, affinity
 from shapely.geometry import box
 from shapely.ops import unary_union, linemerge
 SRC = Path(sys.argv[1]); OUT = Path('src/assets')
-
-# ---------- relief ----------
-def tiles(z, x0, x1, y0, y1):
-    rows = [np.hstack([np.array(Image.open(SRC / f'tiles/{z}_{x}_{y}.png').convert('RGB')).astype(float) for x in range(x0, x1 + 1)]) for y in range(y0, y1 + 1)]
-    a = np.vstack(rows); return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
-def sample(h, z, x0, y0, west, south, east, north, w):
-    H = round(w * (north - south) / (east - west)); lon = west + (np.arange(w) + .5) / w * (east - west); lat = np.clip(north - (np.arange(H) + .5) / H * (north - south), -85, 85)
-    n = 2 ** z * 256; px = (lon + 180) / 360 * n - x0 * 256 - .5; py = (1 - np.arcsinh(np.tan(np.radians(lat))) / math.pi) / 2 * n - y0 * 256 - .5
-    return ndimage.map_coordinates(h, np.meshgrid(py, px, indexing='ij'), order=1, mode='nearest'), lat
-def shade(h, lat, metres, strength):
-    """Light from the north-west on the ground, softened so it reads as paper relief."""
-    gy, gx = np.gradient(h); gx = gx / (metres * np.maximum(np.cos(np.radians(lat)), .2))[:, None]; gy = gy / metres
-    s = (gx + gy) * strength * -1  # rises towards the light = bright
-    return np.clip(.5 + .5 * np.tanh(s), 0, 1)
-def save(a, name, q): Image.fromarray((np.clip(a, 0, 1) * 255).round().astype('uint8')).save(OUT / name, quality=q, method=6); print(name, a.shape, (OUT / name).stat().st_size // 1024, 'KB')
-
-h = ndimage.gaussian_filter(tiles(4, 0, 15, 0, 15), .7)
-r, lat = sample(h, 4, 0, 0, -180, -90, 180, 90, 2048)
-land = shade(r, lat, 360 / 2048 * 111195, 42); bed = shade(ndimage.gaussian_filter(r, 1), lat, 360 / 2048 * 111195, 16)
-save(np.where(r > 0, land, bed), 'globe-relief.webp', 45)
-d, _ = sample(ndimage.gaussian_filter(h, 5), 4, 0, 0, -180, -90, 180, 90, 512); save(np.clip(-d / 6000, 0, 1) ** .6, 'globe-depth.webp', 70)
-h = tiles(8, 182, 188, 119, 125); r, lat = sample(ndimage.gaussian_filter(h, .8), 8, 182, 119, 76, 4, 85, 11.5, 1440)
-save(np.where(r > 0, shade(r, lat, 9 / 1440 * 111195, 4.5), shade(ndimage.gaussian_filter(r, 2), lat, 9 / 1440 * 111195, 3)), 'lanka-relief.webp', 60)
 
 # ---------- streets, in metres from the office, y pointing down ----------
 LON, LAT, M = 79.8815144, 6.9138854, 111195; K = M * math.cos(math.radians(LAT))

@@ -30,23 +30,52 @@ test('each service tile links to the Services page and its icon plays once, then
   }
 });
 
-test('globe spins, zooms to the Colombo office and links to Google Maps', async ({ page, isMobile }) => {
-  await expect(page.locator('.globe')).toHaveAttribute('data-ready', '', { timeout: 15000 });
-  const pin = page.locator('.pin'), office = page.locator('.office'), spot = () => pin.evaluate((e) => e.style.transform);
-  const box = await page.locator('.hero').boundingBox();
-  const x = box.x + box.width * (isMobile ? 0.55 : 0.75), y = box.y + box.height * (isMobile ? 0.75 : 0.6);
-  const xOf = (t) => Number(t.match(/translate\(([-\d.]+)/)[1]);
-  const before = xOf(await spot());
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 50, y, { steps: 6 }); await page.waitForTimeout(120); await page.mouse.up();
-  await expect.poll(async () => xOf(await spot())).toBeLessThan(before - 15);
-  await page.getByRole('button', { name: 'Zoom in to our office' }).click();
-  await expect(office).toBeVisible({ timeout: 6000 });
-  await expect(office.getByRole('link')).toHaveAttribute('href', /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Global/);
-  await expect(page.locator('.map-credit')).toBeVisible();
-  expect(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('colombo')))).toBe(true);
-  await page.keyboard.press('Escape');
-  await expect(office).toBeHidden();
+test('each message has its artwork: the model links to services, the globe spins with the partners', async ({ page, isMobile }) => {
+  await page.getByRole('button', { name: 'Pause animations' }).first().click();
+  await expect(page.getByAltText(/scale model/)).toBeVisible();
+  await expect(page.locator('.place')).toHaveCount(5);
+  await page.locator('.place').first().focus();
+  await page.getByRole('link', { name: 'Motor Insurance' }).first().hover();
+  await expect(page.locator('.world')).toHaveAttribute('data-ready', 'true', { timeout: 15000 });
+  await page.getByRole('button', { name: 'Show message 2' }).click();
+  await expect(page.getByAltText(/scale model/)).toBeHidden();
+  await expect.poll(() => page.locator('.orbit').evaluateAll((cards) => cards.filter((c) => c.style.visibility === 'visible' && c.style.opacity > 0.6).length)).toBe(isMobile ? 7 : 10);
+  const card = page.locator('.orbit').first(), xOf = () => card.evaluate((e) => new DOMMatrix(getComputedStyle(e).transform).e), before = await xOf();
+  const box = await page.locator('.world').boundingBox(), x = box.x + box.width / 2, y = box.y + box.height * 0.45;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60, y, { steps: 6 }); await page.waitForTimeout(120); await page.mouse.up();
+  await expect.poll(async () => Math.abs((await xOf()) - before)).toBeGreaterThan(15);
+  await page.getByRole('button', { name: 'Show message 1' }).click();
+  await expect(page.getByAltText(/scale model/)).toBeVisible();
   await expect(page.locator('.footer a[href*="google.com/maps"]')).toContainText('Cotta Road');
+});
+
+test('the artwork never covers the headline or button, on any screen', async ({ page }) => {
+  for (const reducedMotion of ['no-preference', 'reduce']) for (const [width, height] of [[1920, 1080], [1366, 768], [1024, 768], [861, 700], [820, 1180], [360, 640], [844, 390]]) {
+    await page.emulateMedia({ reducedMotion }); await page.setViewportSize({ width, height });
+    const clear = () => page.evaluate(() => {
+      const art = document.querySelector('.model').getBoundingClientRect();
+      return [...document.querySelectorAll('.hero-title[data-active="true"] .line, .hero-copy .btn')].every((el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(); return t.right <= art.left + 20 || t.bottom <= art.top || t.top >= art.bottom; });
+    });
+    await expect.poll(clear, { message: `${width}x${height} ${reducedMotion}` }).toBe(true);
+  }
+});
+
+test('the model covers for the globe if it cannot load', async ({ page }) => {
+  await page.route(/globe\.[^/]*\.js/, (route) => route.abort());
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Show message 2' }).click();
+  await expect(page.getByText('Excellence!')).toBeVisible();
+  await expect(page.getByAltText(/scale model/)).toBeVisible();
+  problems = problems.filter((p) => !/globe|ERR_FAILED/.test(p));
+});
+
+test('the first screen shows even with scripts blocked', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false }), page = await context.newPage();
+  await page.goto(baseURL);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByAltText(/scale model/)).toBeVisible();
+  await expect(page.locator('.tile').first()).toBeVisible();
+  await context.close();
 });
 
 test('scrolling is the browser\'s own', async ({ page, isMobile }) => {
