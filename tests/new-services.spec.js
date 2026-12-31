@@ -24,13 +24,42 @@ test('every place on the road opens its details, and closing returns to it', asy
   }
 });
 
+/** A real swipe of one finger over the picture, from one height to another. */
+const swiper = async (page, isMobile) => {
+  const cdp = isMobile && await page.context().newCDPSession(page);
+  return async (from, to, wait = 16, x = 200) => { for (const [type, y] of [['touchStart', from], ...Array.from({ length: 10 }, (_, i) => ['touchMove', from + ((to - from) * (i + 1)) / 10]), ['touchEnd']]) { await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x, y }] : [] }); await page.waitForTimeout(wait); } };
+};
+
+test('one push is one service, however hard, and the view glides there in one straight line', async ({ page, isMobile }) => {
+  await page.locator('.stop[data-open="property"]').evaluate((el) => el.click()); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page);
+  await page.evaluate(() => { // the way of the view, frame by frame
+    window.way = []; const e = document.querySelector('.closeup-picture'), look = () => { const m = new DOMMatrix(e.style.transform); way.push([m.e, m.f, m.a]); requestAnimationFrame(look); }; look();
+  });
+  const swipe = await swiper(page, isMobile);
+  if (isMobile) await swipe(300, 20, 4); // as far and as fast as a thumb goes
+  else await page.evaluate(async () => { // a hard flick on a trackpad: it runs out over more than a second
+    const d = document.querySelector('.view'); for (let i = 0, v = 130; i < 70; i++, v *= 0.94) { d.dispatchEvent(new WheelEvent('wheel', { deltaY: v, bubbles: true, cancelable: true })); await new Promise((r) => setTimeout(r, 16)); }
+  });
+  await settled(page); expect(await current(page)).toBe('engineering');
+  const turns = await page.evaluate(() => [0, 1, 2].map((k) => { const v = way.map((w) => w[k]), go = Math.sign(v.at(-1) - v[0]); return Math.max(...v.map((x, i) => (Math.max(...v.slice(0, i + 1).map((y) => y * go)) - x * go) / (k === 2 ? 0.001 : 1))); }));
+  for (const back of turns) expect(back).toBeLessThan(isMobile ? 3 : 1); // it never turns round on the way
+  if (isMobile) { await swipe(200, 178, 60); await settled(page); expect(await current(page)).toBe('engineering'); await swipe(60, 280, 8); await settled(page); expect(await current(page)).toBe('property'); } // half-hearted: it returns
+  else { for (let i = 0; i < 2; i++) { await page.mouse.move(400, 300); await page.mouse.wheel(0, 100); await page.waitForTimeout(700); } await settled(page); expect(await current(page)).toBe('group'); } // two pushes, two services
+});
+
+test('long words are read to their end first, and only then does the next swipe move on', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'on a wide screen the words always fit'); await page.setViewportSize({ width: 360, height: 640 });
+  await page.locator('.stop[data-open="personal"]').evaluate((el) => el.click()); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page);
+  const words = page.locator('[data-service="personal"]'), left = () => words.evaluate((a) => a.scrollHeight - a.clientHeight - a.scrollTop), swipe = await swiper(page, isMobile); expect(await left()).toBeGreaterThan(40);
+  await swipe(600, 420); await page.waitForTimeout(500); expect(await current(page)).toBe('personal'); expect(await words.evaluate((a) => a.scrollTop)).toBeGreaterThan(40);
+  await words.evaluate((a) => a.scrollTo(0, a.scrollHeight)); await expect(words.locator('.onward')).toBeInViewport(); await swipe(600, 420); await settled(page); expect(await current(page)).toBe('group');
+});
+
 test('scrolling goes from one service to the next, also in the storm, and closing stays at the last one', async ({ page, isMobile }) => {
   await page.locator('.stop[data-open="property"]').evaluate((el) => el.click()); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page);
   const view = () => page.locator('.closeup-picture').evaluate((e) => e.style.transform), storm = page.getByRole('button', { name: 'When it happens' });
   await storm.click(); await settled(page); const before = await view();
-  const cdp = isMobile && await page.context().newCDPSession(page); // a real swipe on phones, a turn of the wheel elsewhere
-  const scroll = async (by) => { if (isMobile) for (const [type, y] of [['touchStart', 600], ...Array.from({ length: 12 }, (_, i) => ['touchMove', 600 - Math.sign(by) * i * 24]), ['touchEnd']]) { await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 200, y }] : [] }); await page.waitForTimeout(16); } else { await page.mouse.move(400, 300); await page.mouse.wheel(0, by); } };
-  // a small movement is enough: the rest of the way is completed for the visitor
+  const swipe = await swiper(page, isMobile), scroll = async (by) => { if (isMobile) await swipe(by > 0 ? 270 : 90, by > 0 ? 90 : 270); else { await page.mouse.move(400, 300); await page.mouse.wheel(0, by); } };
   await scroll(120); await expect.poll(() => current(page), { timeout: 9000 }).toBe('engineering'); await settled(page); expect(await view()).not.toBe(before);
   await expect(page.locator('[data-service="engineering"] h2')).toBeInViewport(); await expect(page).toHaveURL(/#engineering$/); await expect(storm).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('.front')).toBeVisible();
   await scroll(-120); await expect.poll(() => current(page), { timeout: 9000 }).toBe('property'); await settled(page); expect(await view()).toBe(before);

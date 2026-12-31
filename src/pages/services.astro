@@ -93,6 +93,6 @@ const line = route.map(([x, y], i) => {
       </div>
     </div>
   </dialog>
-  <noscript><style is:inline>.closeup { display: block; position: static; width: auto; height: auto; }  .stop { opacity: 1 !important; } .view, .panel-bar, .onward, .plate { display: none !important; } .closeup .panel { width: auto; translate: none !important; } .closeup .panel article { min-height: 0; padding-block: 24px; }</style></noscript>
+  <noscript><style is:inline>.closeup { display: block; position: static; width: auto; height: auto; }  .stop { opacity: 1 !important; } .view, .panel-bar, .onward, .plate { display: none !important; } .closeup :is(.tour, .panel, .panel article) { position: static; } .closeup .panel { width: auto; translate: none !important; } .closeup .panel article { visibility: visible; padding-block: 24px; } .chapter > * { opacity: 1 !important; transform: none !important; }</style></noscript>
   <script>import '../scripts/journey.ts';</script>
 </Page>

@@ -86,14 +86,12 @@ const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10); // starts and
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 let current: ServiceId | null = null, closing = false, stormy = false, ask = 0, start: View = { x: 0, y: 0, s: 1 };
-let W = 0, H = 0, w = 0, h = 0, area = 0, soft = 0, tops: number[] = [], views: View[] = [];
-const value = { zoom: 0, along: 0, rain: 0 }, moving = new Map<string, { from: number; to: number; at: number; ms: number; done: () => void }>();
+let W = 0, H = 0, w = 0, h = 0, soft = 0, views: View[] = [];
+const value = { zoom: 0, rain: 0 }, moving = new Map<string, { from: number; to: number; at: number; ms: number; done: () => void }>();
 /** The measures of everything, taken once so that nothing has to be measured while it moves. */
 function measure() {
   W = road.offsetWidth; H = road.offsetHeight; world.style.width = `${W}px`; world.style.height = `${H}px`;
-  const wide = !phone.matches, bar = $<HTMLElement>('.panel-bar').offsetHeight;
-  w = dialog.clientWidth - (wide ? panel.offsetWidth : 0); h = view.offsetHeight; area = wide ? dialog.clientHeight : dialog.clientHeight - h - bar;
-  tops = articles.map((a) => a.offsetTop - articles[0].offsetTop);
+  w = dialog.clientWidth - (phone.matches ? 0 : panel.offsetWidth); h = view.offsetHeight;
   views = ids.map((id) => {
     const p = stops[id], s = Math.max(Math.min((w * 0.84) / ((p.w / 100) * W), (h * (storm ? 0.7 : 0.8)) / ((p.h / 100) * H)), w / W, h / H);
     return { s, x: clamp(w / 2 - ((p.x + p.w / 2) / 100) * W * s, w - W * s, 0), y: clamp(h * (storm ? 0.47 : 0.5) - ((p.y + p.h / 2) / 100) * H * s, h - H * s, 0) };
@@ -101,16 +99,23 @@ function measure() {
   if (front) { soft = (w / Math.min(...views.map((v) => v.s))) * 0.62; front.style.width = `${W * 2.4}px`; front.style.setProperty('--soft', `${soft}px`); storm!.style.width = `${W}px`; }
 }
 const pageView = (): View => { const r = road.getBoundingClientRect(); return { x: r.left, y: r.top, s: 1 }; };
-/** How far along the details have been scrolled: 2.5 is halfway between the third place and the fourth. */
-const scrolled = () => { const y = dialog.scrollTop; return tops.slice(1).reduce((sum, top) => sum + clamp((y - (top - area)) / area, 0, 1), 0); };
-/** The view between two places: it rests a moment at each, and lifts a little on the way from one to the next. */
-function between(at: number): View {
-  const i = Math.min(Math.floor(at), ids.length - 2), a = views[i], b = views[i + 1], t = smooth(clamp((at - i - 0.06) / 0.88, 0, 1));
-  const s = Math.max(mix(a.s, b.s, t) * (1 - 0.16 * Math.sin(Math.PI * t) ** 2), w / W, h / H);
-  return { s, x: clamp(w / 2 - mix((w / 2 - a.x) / a.s, (w / 2 - b.x) / b.s, t) * s, w - W * s, 0), y: clamp(h / 2 - mix((h / 2 - a.y) / a.s, (h / 2 - b.y) / b.s, t) * s, h - H * s, 0) };
+/* The glide from place to place. `goal` is the place that is asked for: a whole number, or something in between while a finger
+   holds the view. The camera comes after it through four soft steps in a row, which makes one movement that starts and lands
+   gently, goes straight to where it is going, and can be sent elsewhere at any moment without a jolt. */
+let place = 0, goal = 0, held = false, camera: number[][] = [];
+const middle = ({ x, y, s }: View) => [(w / 2 - x) / s, (h / 2 - y) / s, Math.log(s)];
+const asked = () => { const i = clamp(Math.floor(goal), 0, ids.length - 2), a = middle(views[i]), b = middle(views[i + 1]); return a.map((v, k) => mix(v, b[k], goal - i)); };
+function seen(): View { const [cx, cy, ls] = camera[3], s = Math.max(Math.exp(ls), w / W, h / H); return { s, x: clamp(w / 2 - cx * s, w - W * s, 0), y: clamp(h / 2 - cy * s, h - H * s, 0) }; }
+function put() { camera = [0, 1, 2, 3].map(asked); }
+/** Brings the camera nearer by `dt` milliseconds; false once it is there. */
+function glide(dt: number) {
+  const to = asked(), k = 1 - Math.exp(-dt / (held ? 20 : 105)), s = Math.exp(to[2]);
+  if (still.matches) put(); else camera.forEach((c, n) => { const before = n ? camera[n - 1] : to; c.forEach((v, i) => { c[i] = v + (before[i] - v) * k; }); });
+  if (held || camera.some((c) => Math.abs(c[0] - to[0]) * s > 0.15 || Math.abs(c[1] - to[1]) * s > 0.15 || Math.abs(c[2] - to[2]) > 0.0002)) return true;
+  put(); return false;
 }
 function draw() {
-  const near = between(value.along), far = value.zoom < 1 ? (closing ? pageView() : start) : near, z = value.zoom;
+  const near = seen(), far = value.zoom < 1 ? (closing ? pageView() : start) : near, z = value.zoom;
   const v = { x: mix(far.x, near.x, z), y: mix(far.y, near.y, z), s: mix(far.s, near.s, z) };
   world.style.transform = `translate3d(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px, 0) scale(${v.s.toFixed(5)})`;
   if (!front || !storm) return;
@@ -125,48 +130,65 @@ function loop(time: number) {
   const dt = clamp(time - last, 1, 40); last = time;
   for (const [key, m] of moving) {
     m.at += dt; const t = clamp(m.at / m.ms, 0, 1), v = mix(m.from, m.to, smooth(t));
-    if (key === 'scroll') dialog.scrollTop = v; else value[key as keyof typeof value] = v;
+    value[key as keyof typeof value] = v;
     if (t === 1) { moving.delete(key); m.done(); }
   }
-  // the view follows the scrolling with a little weight, so the steps of a mouse wheel turn into one movement
-  const goal = scrolled(), rest = goal - value.along; value.along = Math.abs(rest) < 0.0004 || still.matches ? goal : value.along + rest * (1 - Math.exp(-dt / 95));
-  draw(); name();
-  looping = moving.size > 0 || value.along !== goal; dialog.toggleAttribute('data-moving', looping); if (looping) requestAnimationFrame(loop);
+  const gliding = glide(dt); draw();
+  looping = moving.size > 0 || gliding; dialog.toggleAttribute('data-moving', looping); if (looping) requestAnimationFrame(loop);
 }
 const run = () => { if (!looping && dialog.open) { looping = true; last = performance.now(); dialog.toggleAttribute('data-moving', true); requestAnimationFrame(loop); } };
-function move(key: keyof typeof value | 'scroll', to: number, ms: number) {
-  const from = key === 'scroll' ? dialog.scrollTop : value[key]; moving.get(key)?.done();
+function move(key: keyof typeof value, to: number, ms: number) {
+  const from = value[key]; moving.get(key)?.done();
   return new Promise<void>((done) => { moving.set(key, { from, to, at: 0, ms: still.matches ? 1 : ms, done }); run(); });
 }
-/** Which place it is: the counter, the address and the arrows. */
-function name() {
-  const i = Math.round(value.along), id = ids[i]; if (id === current || closing) return;
-  current = id; if (dialog.open) history.replaceState(history.state, '', `#${id}`); label();
+/** Goes to a place: the words change at once, the camera glides over. */
+function go(i: number) {
+  if (i < 0 || i >= ids.length || closing) return; goal = i; run(); if (i === place) return;
+  const inside = articles[place].contains(document.activeElement); dialog.style.setProperty('--way', i > place ? '1' : '-1');
+  place = i; current = ids[i]; articles[i].scrollTop = 0; history.replaceState(history.state, '', `#${current}`); label();
+  if (inside) articles[i].querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
 }
+const step = (by: number) => go(place + by);
+/** The counter, the arrows, and which words are shown. */
 function label() {
-  const i = ids.indexOf(current!); $('.count').textContent = `${i + 1} of ${ids.length}`; articles.forEach((a, k) => a.toggleAttribute('data-current', k === i));
-  $<HTMLButtonElement>('.panel-bar [data-step="-1"]').disabled = i === 0; $<HTMLButtonElement>('.panel-bar [data-step="1"]').disabled = i === ids.length - 1;
+  $('.count').textContent = `${place + 1} of ${ids.length}`; articles.forEach((a, k) => a.toggleAttribute('data-current', k === place));
+  $<HTMLButtonElement>('.panel-bar [data-step="-1"]').disabled = place === 0; $<HTMLButtonElement>('.panel-bar [data-step="1"]').disabled = place === ids.length - 1;
 }
+/** Whether the words of this place can still be scrolled that way; only then does scrolling belong to them. */
+const more = (way: number) => { const a = articles[place]; return way > 0 ? a.scrollTop + a.clientHeight < a.scrollHeight - 2 : a.scrollTop > 2; };
 
-/* Scrolling is the browser's own. Once it has come to rest between two places, and no finger holds it, the last stretch is completed. */
-let idle = 0, before = 0, way = 1, held = false;
-const rests = () => { clearTimeout(idle); if (!moving.has('scroll') && !held && !closing) idle = window.setTimeout(settle, 130); };
-dialog.addEventListener('scroll', () => {
-  const y = dialog.scrollTop; if (y !== before) way = Math.sign(y - before); before = y; run(); rests();
-}, { passive: true });
-function settle() {
-  const at = scrolled(), i = Math.min(Math.floor(at), ids.length - 2), part = at - i;
-  if (part < 0.004 || part > 0.996 || moving.has('scroll')) return;
-  const on = way > 0 ? part > 0.05 : part > 0.95; move('scroll', on ? tops[i + 1] : tops[i + 1] - area, 420 + 620 * (on ? 1 - part : part));
+/* One push of the wheel or the trackpad is one place, however hard it is and however long it runs out. */
+let lastPush = 0, strength = 0, peak = 0, sum = 0, spent = false, reading = false, stepped = -1e9;
+dialog.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) return; const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1), size = Math.abs(d), way = Math.sign(d), now = e.timeStamp; if (!d) return;
+  const fresh = now - lastPush > 170 || (now - stepped > 520 && size > strength * 1.7 + 14) || (now - stepped > 950 && size >= peak * 0.85 && size > 60); // a new push, or a wheel that keeps being turned
+  lastPush = now; strength = size; if (fresh) { spent = reading = false; sum = peak = 0; } peak = Math.max(peak, size);
+  if ((reading || !spent) && more(way)) { reading = true; return; }
+  e.preventDefault(); if (reading || spent) return;
+  sum += d; if (Math.abs(sum) < 20 || now - stepped < 420) return; spent = true; stepped = now; step(way);
+}, { passive: false });
+
+/* A finger holds the view: it follows, and once let go it either completes the way or returns. */
+let touch: { x: number; y: number; id: number; mode: '' | 'words' | 'x' | 'y'; from: number; trail: [number, number][] } | null = null;
+const pull = (v: number) => { dialog.style.setProperty('--pull', v.toFixed(3)); };
+dialog.addEventListener('touchstart', (e) => { if (e.touches.length > 1 || closing) { drop(false); return; } const t = e.touches[0]; touch = { x: t.clientX, y: t.clientY, id: t.identifier, mode: '', from: place, trail: [] }; }, { passive: true });
+dialog.addEventListener('touchmove', (e) => {
+  const t = touch && [...e.changedTouches].find((f) => f.identifier === touch!.id); if (!touch || !t) return; const dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+  if (!touch.mode) {
+    if (!dx && !dy) return; const across = Math.abs(dx) > Math.abs(dy) * 1.15; touch.mode = across ? 'x' : (e.target as Element).closest('article') && more(-dy) ? 'words' : 'y';
+    if (touch.mode !== 'words') { held = true; dialog.toggleAttribute('data-held', true); touch.x = t.clientX; touch.y = t.clientY; }
+  }
+  if (touch.mode === 'words') return; if (e.cancelable) e.preventDefault();
+  const far = touch.mode === 'x' ? -(t.clientX - touch.x) / (innerWidth * 0.72) : -(t.clientY - touch.y) / (innerHeight * 0.46), end = touch.from + far < 0 || touch.from + far > ids.length - 1;
+  const by = clamp(end ? far * 0.16 : far, -1, 1); touch.trail.push([e.timeStamp, far]); goal = touch.from + by; pull(by); run();
+}, { passive: false });
+function drop(counts: boolean) {
+  if (!touch) return; const { mode, from, trail } = touch; touch = null; if (mode !== 'x' && mode !== 'y') return;
+  held = false; dialog.toggleAttribute('data-held', false); pull(0); const end = trail.at(-1), start = trail.find(([at]) => end && end[0] - at < 90), far = end?.[1] ?? 0;
+  const speed = end && start && end[0] > start[0] ? ((end[1] - start[1]) / (end[0] - start[0])) * 1000 : 0, on = counts && (Math.abs(speed) > 0.7 ? Math.sign(speed) === Math.sign(far) : Math.abs(far) > 0.24);
+  const to = clamp(on ? from + Math.sign(far) : from, 0, ids.length - 1); if (to === from) { goal = from; run(); } else go(to);
 }
-const free = () => { if (moving.has('scroll')) { moving.get('scroll')!.done(); moving.delete('scroll'); } };
-dialog.addEventListener('wheel', free, { passive: true });
-dialog.addEventListener('touchstart', () => { held = true; clearTimeout(idle); free(); }, { passive: true });
-for (const kind of ['touchend', 'touchcancel']) dialog.addEventListener(kind, () => { held = false; rests(); }, { passive: true });
-async function go(i: number) {
-  if (i < 0 || i >= ids.length) return;
-  const far = Math.abs(i - value.along); await move('scroll', tops[i], 900 + 260 * Math.min(far, 4));
-}
+dialog.addEventListener('touchend', () => drop(true), { passive: true }); dialog.addEventListener('touchcancel', () => drop(false), { passive: true });
 
 /* Both pictures are fetched when the road comes near, and unpacked before the first movement. */
 let ready: Promise<unknown> | null = null;
@@ -214,7 +236,7 @@ async function open(id: ServiceId, how: 'fly' | 'at once') {
   prepareStorm(); if (!calm.src) calm.src = picture.currentSrc || picture.src;
   const again = dialog.open; closing = false; start = pageView();
   if (!again) { value.zoom = value.rain = 0; moving.clear(); dialog.showModal(); }
-  measure(); dialog.scrollTop = tops[i]; before = dialog.scrollTop; value.along = i; current = id; label(); draw();
+  measure(); place = goal = i; articles[i].scrollTop = 0; put(); current = id; label(); draw();
   articles[i].querySelector<HTMLElement>('h2')!.focus({ preventScroll: true });
   // two frames for the browser to lay the still picture down exactly over the page, then move
   if (how === 'fly' && !again) await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
@@ -225,7 +247,7 @@ async function open(id: ServiceId, how: 'fly' | 'at once') {
 }
 async function close() {
   if (!dialog.open || closing || !current) return;
-  const turn = ++ask, id = current, p = stops[id]; closing = true; clearTimeout(idle); free(); light();
+  const turn = ++ask, id = current, p = stops[id]; drop(false); closing = true; light();
   // the page behind moves to the place that was looked at last, so the view pulls back to the right spot
   const there = () => { scrollTo({ top: scrollY + road.getBoundingClientRect().top + ((p.y + p.h / 2) / 100) * road.offsetHeight - innerHeight / 2 - 32, behavior: 'instant' }); travel(); };
   there(); requestAnimationFrame(() => { if (turn === ask) there(); }); // once more, should the browser have put the page back where it was
@@ -236,7 +258,6 @@ async function close() {
   document.querySelector<HTMLElement>(`${phone.matches ? '.plate a' : '.stop'}[data-open="${id}"]`)?.focus({ preventScroll: true });
 }
 const leave = () => { if (history.state?.closeup) history.back(); else { history.replaceState(null, '', location.pathname); close(); } };
-const step = (by: number) => go((moving.has('scroll') ? tops.findIndex((t) => Math.abs(t - moving.get('scroll')!.to) < 1) : Math.round(value.along)) + by);
 
 document.addEventListener('click', (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -252,9 +273,9 @@ dialog.addEventListener('click', (e) => {
   if ('close' in button.dataset) leave(); else if (button.dataset.step) step(Number(button.dataset.step)); else if (button.dataset.weather) { const on = button.dataset.weather === 'storm'; (on ? prepareStorm() : Promise.resolve()).then(() => { if (dialog.open && !closing && on !== stormy) weather(on); }); }
 });
 dialog.addEventListener('cancel', (e) => { e.preventDefault(); leave(); });
-dialog.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
+dialog.addEventListener('keydown', (e) => { const way = ({ ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 } as Record<string, number>)[e.key]; if (!way || (!/Left|Right/.test(e.key) && more(way))) return; e.preventDefault(); if (!e.repeat) step(way); });
 addEventListener('popstate', () => { const id = location.hash.slice(1) as ServiceId; if (ids.includes(id)) open(id, 'at once'); else close(); });
-addEventListener('resize', () => { if (!dialog.open || !current || closing) return; const i = ids.indexOf(current); measure(); dialog.scrollTop = tops[i]; value.along = i; run(); });
+addEventListener('resize', () => { if (!dialog.open || !current || closing) return; measure(); goal = place; put(); run(); });
 
 // arriving from another page, for example from a building on the homepage
 const wanted = location.hash.slice(1) as ServiceId;
