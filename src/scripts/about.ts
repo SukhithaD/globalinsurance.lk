@@ -7,7 +7,7 @@ const clamp = (v: number, low: number, high: number) => Math.min(Math.max(v, low
 
 /* 0. Frames are hung, and the objects of the values floor move, once they are properly in view. */
 const arrive = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute('data-seen', ''); arrive.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' });
-document.querySelectorAll('[data-hang], [data-play]').forEach((e) => arrive.observe(e));
+document.querySelectorAll('[data-play]').forEach((e) => arrive.observe(e));
 
 /* 1. The wall. `turn` counts columns and never wraps: a column that has passed behind the visitor moves to the other end,
    so the wall has no end either. Turning and throwing follow Bencho's Carousel (bencho.dev, MIT, (c) 2026 Lorenzo Cabra). */
