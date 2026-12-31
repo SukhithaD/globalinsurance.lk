@@ -50,7 +50,7 @@ const pitch = () => columns[0].offsetWidth * 1.058 || room.offsetWidth / 4; // h
 room.addEventListener('pointerdown', (e) => { dragged = false; if (e.button) return; ride = null; speed = 0; hold = { x: e.clientX, turn, id: e.pointerId, last: e.clientX, at: e.timeStamp, speed: 0 }; });
 room.addEventListener('pointermove', (e) => {
   if (hold?.id !== e.pointerId) return;
-  if (!dragged && Math.abs(e.clientX - hold.x) > 6) { dragged = true; hold.x = e.clientX; room.setPointerCapture(e.pointerId); room.setAttribute('data-held', ''); }
+  if (!dragged && Math.abs(e.clientX - hold.x) > 6) { dragged = true; hold.x += Math.sign(e.clientX - hold.x) * 6; room.setPointerCapture(e.pointerId); room.setAttribute('data-held', ''); }
   if (!dragged) return;
   hold.speed = (hold.speed + (e.clientX - hold.last) / Math.max(e.timeStamp - hold.at, 1)) / 2; hold.last = e.clientX; hold.at = e.timeStamp;
   turn = hold.turn - (e.clientX - hold.x) / wide; paint();

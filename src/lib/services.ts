@@ -25,6 +25,10 @@ export const services: Service[] = [
       { title: 'Fidelity Guarantee', text: 'Covers financial losses from dishonest acts by employees.' }] },
 ];
 
-export const contact = { phone: '+94 77 731 5844', tel: 'tel:+94777315844', email: 'nalin@globalinsurance.lk',
+/** The key of the service that turns enquiries into emails to the address below (web3forms.com). It is meant to be public: all it can
+    do is send to that one address. As long as it is empty, the form opens the visitor's own email program, with everything filled in. */
+export const formKey = '';
+
+export const contact = { whatsapp: 'https://wa.me/94777315844', phone: '+94 77 731 5844', tel: 'tel:+94777315844', email: 'nalin@globalinsurance.lk',
   address: ['89 1/1, Cotta Road, Colombo 08,', 'Sri Lanka'],
   map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Global Insurance Brokers & Services (Pvt) Ltd, 89 1/1 Cotta Road, Colombo 08, Sri Lanka')}` };

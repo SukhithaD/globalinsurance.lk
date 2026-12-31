@@ -16,7 +16,7 @@ test('every place on the road opens its details, and closing returns to it', asy
     const link = page.locator(isMobile ? `.plate a[data-open="${id}"]` : `.stop[data-open="${id}"]`);
     if (isMobile) await expect(page.locator('.plate a:visible')).toHaveCount(1);
     await link.click(); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); expect(await current(page)).toBe(id);
-    await expect(page.locator(`[data-service="${id}"] h2`)).toBeInViewport(); await expect(page.locator(`[data-service="${id}"] li`).first()).toBeInViewport(); await expect(page.locator(`[data-service="${id}"] .btn`)).toHaveAttribute('href', 'contact.html#contact-form');
+    await expect(page.locator(`[data-service="${id}"] h2`)).toBeInViewport(); await expect(page.locator(`[data-service="${id}"] li`).first()).toBeInViewport(); await expect(page.locator(`[data-service="${id}"] .btn`)).toHaveAttribute('href', `contact.html?service=${id}#contact-form`);
     await expect(page).toHaveURL(new RegExp(`#${id}$`)); await settled(page);
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('.closeup')).toBeHidden(); await expect(page).toHaveURL(/services\.html$/);

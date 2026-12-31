@@ -1,0 +1,127 @@
+/* Contact: the form first, then the way to the office. Every name starts with "ct-", so nothing here touches another page. */
+.ct-open { display: grid; grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 6fr); gap: 0 clamp(48px, 7vw, 104px); padding-block: clamp(44px, 4.6vw, 72px) clamp(20px, 2vw, 32px); }
+.ct-words h1 { font-size: var(--t-title); }
+.ct-words > p { max-width: 44ch; margin-top: 16px; font-size: var(--t-text); line-height: 1.75; color: var(--c-text); }
+/* in reading order the form comes before the other ways, which is also how it stands on phones */
+.ct-card { grid-area: 1 / 2 / 3; }
+.ct-ways { grid-area: 2 / 1; display: grid; align-content: start; justify-items: start; gap: 10px; margin-top: clamp(24px, 2.6vw, 38px); }
+.ct-ways a { display: inline-flex; align-items: center; gap: 16px; padding: 6px 18px 6px 0; border-radius: 16px; font-size: var(--t-text); font-weight: 600; line-height: 1.4; color: var(--c-title); overflow-wrap: anywhere; text-wrap: balance; transition: scale 420ms var(--spring); }
+.ct-ways a[data-press='down'] { scale: 0.97; transition-duration: 90ms; }
+.ct-ways small { display: block; font-size: var(--t-small); font-weight: 400; line-height: 1.35; color: var(--soft-ink); }
+.ct-ways .disc { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--blue); box-shadow: 0 10px 24px -14px rgb(9 31 88 / 0.5); transition: background-color 260ms ease, color 260ms ease; }
+
+.ct-card { position: relative; display: grid; align-items: center; padding: clamp(24px, 2.6vw, 38px); border-radius: 22px; background: #fff; box-shadow: 0 36px 70px -44px rgb(9 31 88 / 0.5); scroll-margin-top: 96px; }
+.ct-card :is(form, .ct-done)[hidden] { display: none; }
+.ct-card h2 { font-size: var(--t-section); }
+.ct-card form > p:not(.ct-trouble) { margin-top: 6px; font-size: var(--t-text); color: var(--c-text); }
+.ct-trap { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ct-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+.ct-fields > * { grid-column: 1 / -1; min-width: 0; }
+.ct-fields > .ct-half { grid-column: auto; }
+.ct-field { position: relative; }
+.ct-field :is(input, textarea) { display: block; width: 100%; height: 60px; padding: 24px 16px 6px; border: 0; border-radius: 12px; background: #f1f5fb; box-shadow: inset 0 0 0 1.5px transparent; font-size: var(--t-text); line-height: 1.5; color: var(--c-title); outline: none; transition: box-shadow 220ms ease, background-color 220ms ease; }
+.ct-field textarea { height: auto; min-height: 118px; padding-top: 28px; resize: vertical; }
+.ct-field label { position: absolute; left: 16px; top: 17px; font-size: var(--t-text); line-height: 1.4; color: var(--soft-ink); pointer-events: none; transform-origin: 0 0; transition: transform 260ms var(--ease), color 220ms ease; }
+.ct-field :is(input, textarea):is(:focus, :not(:placeholder-shown)) + label { transform: translateY(-10px) scale(0.79); }
+.ct-field :is(input, textarea):focus { background: #fff; box-shadow: inset 0 0 0 2px var(--blue); }
+.ct-field :is(input, textarea):focus + label { color: var(--blue); }
+.ct-field input:autofill { box-shadow: inset 0 0 0 80px #edf2ff; -webkit-text-fill-color: var(--c-title); }
+/* the note opens under its field, so nothing else jumps */
+.ct-note { display: grid; max-height: 0; overflow: hidden; font-size: var(--t-small); line-height: 1.4; color: #b3261e; opacity: 0; transition: max-height 300ms var(--ease), opacity 220ms ease, padding 300ms var(--ease); }
+.ct-field[data-wrong] .ct-note { max-height: 44px; padding-top: 6px; opacity: 1; }
+.ct-field[data-wrong] :is(input, textarea) { box-shadow: inset 0 0 0 2px #c2352c; }
+.ct-field[data-wrong] :is(input, textarea) + label { color: #b3261e; }
+
+.ct-about legend { font-size: var(--t-small); font-weight: 600; color: var(--c-title); }
+.ct-about legend span { font-weight: 400; color: var(--soft-ink); }
+.ct-about > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ct-about label { flex: 1 1 auto; }
+.ct-about label { position: relative; cursor: pointer; transition: scale 420ms var(--spring); }
+.ct-about label[data-press='down'] { scale: 0.94; transition-duration: 80ms; }
+.ct-about input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ct-about label span { display: grid; place-items: center; min-height: 44px; padding: 0 10px; border-radius: 12px; background: #f1f5fb; font-size: var(--t-small); font-weight: 600; color: var(--navy); transition: background-color 240ms ease, color 240ms ease; }
+.ct-about input:checked + span { background: var(--navy); color: #fff; }
+.ct-about input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.ct-send { margin-top: 20px; }
+.ct-label { display: grid; overflow: hidden; }
+.ct-label > span { grid-area: 1 / 1; transition: translate 360ms var(--ease), opacity 240ms ease; }
+.ct-label > span + span { translate: 0 110%; opacity: 0; }
+[data-sending] .ct-label > span { translate: 0 -110%; opacity: 0; }
+[data-sending] .ct-label > span + span { translate: 0 0; opacity: 1; }
+.ct-end { position: relative; display: grid; place-items: center; }
+.ct-end i { position: absolute; width: 18px; height: 18px; border: 2.5px solid rgb(255 255 255 / 0.35); border-top-color: #fff; border-radius: 50%; opacity: 0; animation: ct-turn 800ms linear infinite paused; }
+[data-sending] .ct-end i { opacity: 1; animation-play-state: running; }
+.ct-end .icon { transition: opacity 200ms ease, transform 420ms var(--spring); }
+[data-sending] .ct-end .icon { opacity: 0; transform: translateX(14px); }
+@keyframes ct-turn { to { rotate: 1turn; } }
+.ct-trouble { font-size: var(--t-small); line-height: 1.55; color: #b3261e; }
+.ct-trouble:not(:empty) { margin-top: 14px; }
+.ct-trouble a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.ct-done { text-align: center; outline: none; }
+.ct-done svg { margin: 0 auto 22px; stroke: var(--blue); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ct-done :is(circle, path) { stroke-dasharray: 1; animation: ct-draw 700ms var(--ease) backwards; }
+.ct-done path { stroke-width: 6; animation: ct-draw 420ms var(--ease) 480ms backwards; }
+@keyframes ct-draw { from { stroke-dashoffset: 1; opacity: 0; } 12% { opacity: 1; } }
+.ct-done > :is(h2, p, button) { animation: ct-rise 620ms var(--ease) 420ms backwards; }
+.ct-done > p { max-width: 34ch; margin: 12px auto 0; font-size: var(--t-text); line-height: 1.7; color: var(--c-text); text-wrap: balance; overflow-wrap: anywhere; animation-delay: 500ms; }
+.ct-again { min-height: 48px; margin-top: 18px; padding: 0 18px; border-radius: 12px; font-size: var(--t-small); font-weight: 600; color: var(--blue); }
+.ct-done > .ct-again { animation-delay: 580ms; }
+@keyframes ct-rise { from { opacity: 0; transform: translateY(14px); } }
+
+/* The office among its real streets. The model rises out of the page: its far end melts into it. */
+.ct-place { position: relative; overflow: clip; scroll-margin-top: 60px; }
+#office { scroll-margin-top: 240px; }
+.ct-map { display: block; overflow: clip; mask: linear-gradient(transparent, #000 24%); }
+.ct-model { position: relative; left: 50%; display: block; width: 100%; min-width: 1100px; aspect-ratio: 2400 / 1100; translate: -50% 0; transform-origin: 66% 60%; }
+.ct-model > img, .ct-model > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@supports (animation-timeline: view()) { .ct-model { animation: ct-near linear both; animation-timeline: view(); animation-range: entry 0% contain 40%; } }
+@keyframes ct-near { from { transform: scale(1.09); } }
+.ct-route { stroke: var(--blue); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; }
+.ct-model text { font-size: 27px; font-weight: 600; fill: #33415f; letter-spacing: 0.02em; }
+.ct-tag { position: absolute; left: 66.01%; top: 47%; width: 82px; padding: 7px; border-radius: 13px; background: #fff; box-shadow: 0 18px 30px -14px rgb(9 31 88 / 0.65); translate: -50% calc(-100% - 11px); transform-origin: 50% calc(100% + 11px); opacity: 0; scale: 0.6; transition: scale 620ms var(--spring), opacity 220ms ease; }
+.ct-tag::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 15px; height: 15px; border-radius: 3px; background: #fff; translate: -50% 0; rotate: 45deg; }
+.ct-tag img { position: relative; z-index: 1; display: block; width: 100%; height: auto; border-radius: 7px; }
+.ct-place[data-here] .ct-tag { opacity: 1; scale: 1; }
+.ct-place > .wrap { position: absolute; inset: 0; display: grid; align-items: center; pointer-events: none; }
+.ct-office { width: min(390px, 100%); padding: clamp(24px, 2.4vw, 34px); border-radius: 22px; background: #fff; box-shadow: 0 36px 70px -40px rgb(9 31 88 / 0.65); pointer-events: auto; }
+.ct-office h2 { font-size: var(--t-section); }
+.ct-office address { margin-top: 12px; font-size: var(--t-text); font-style: normal; line-height: 1.7; color: var(--c-text); }
+.ct-office .btn { margin-top: 14px; }
+.ct-views { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 20px; padding: 4px; border-radius: 14px; background: #eaf0fa; }
+.ct-views button { position: relative; min-height: 44px; border-radius: 10px; font-size: var(--t-small); font-weight: 600; color: var(--navy); }
+/* the white tile slides to the choice */
+.ct-views::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 3); border-radius: 10px; background: #fff; box-shadow: 0 6px 14px -8px rgb(9 31 88 / 0.55); transition: translate 460ms var(--ease); }
+.ct-views:has(:nth-child(2)[aria-pressed='true'])::before { translate: 100% 0; }
+.ct-views:has(:nth-child(3)[aria-pressed='true'])::before { translate: 200% 0; }
+.ct-views button[aria-pressed='true'] { color: var(--blue); }
+.ct-live iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; visibility: hidden; transition: opacity 480ms ease, visibility 0s 480ms; }
+.ct-live iframe[data-on][data-ready] { opacity: 1; visibility: visible; transition: opacity 480ms ease; }
+/* once the live map is there, the model behind it steps back */
+.ct-map { transition: opacity 480ms ease; }
+.ct-place:has(iframe[data-on][data-ready]) .ct-map { opacity: 0; pointer-events: none; }
+.ct-place:not([data-view='model'], :not([data-view])) .ct-credit { visibility: hidden; }
+.ct-credit a { text-decoration: underline; text-underline-offset: 2px; }
+.ct-credit { position: absolute; right: 12px; bottom: 10px; padding: 3px 9px; border-radius: 8px; background: rgb(255 255 255 / 0.86); font-size: 12px; color: #3c4867; }
+
+@media (hover: hover) and (pointer: fine) { .ct-ways a:hover .disc { background: var(--blue); color: #fff; } .ct-field :is(input, textarea):hover:not(:focus) { background: #eaf0fa; } .ct-about label:hover input:not(:checked) + span { background: #e1e9f8; } .ct-place:has(.ct-map:hover)[data-here] .ct-tag { translate: -50% calc(-100% - 19px); } .ct-tag { transition: scale 620ms var(--spring), opacity 220ms ease, translate 420ms var(--spring); } }
+@media (max-width: 860px) {
+  .ct-open { display: block; padding-bottom: 0; }
+  .ct-card { margin-top: 28px; }
+  .ct-ways { margin-top: 36px; }
+  .ct-ways a { padding-right: 0; }
+  .ct-card { margin-inline: calc(var(--side) * -0.4); }
+  /* the office stands in the middle, and its card below it */
+  .ct-map { mask: linear-gradient(transparent, #000 20%, #000 74%, transparent 98%); }
+  .ct-model { translate: -66.2% 0; min-width: 960px; }
+  .ct-tag { width: 68px; padding: 6px; }
+  .ct-place > .wrap { position: relative; margin-top: -76px; padding-bottom: 24px; }
+  /* the live map ends where the card begins, so that nothing of it is covered */
+  .ct-live { position: absolute; inset: 0 0 auto; height: calc(960px * 1100 / 2400 - 76px); }
+  .ct-office { width: 100%; min-width: 0; }
+  .ct-place > .wrap { grid-template-columns: minmax(0, 1fr); }
+  .ct-credit { position: static; padding: 0 var(--side) 24px; background: none; text-align: center; }
+}
+@media (max-width: 420px) { .ct-fields > .ct-half { grid-column: 1 / -1; } .ct-office .btn { padding-inline: 20px; } }
+@media (prefers-reduced-motion: reduce) { .ct-model, .ct-done * { animation: none !important; } .ct-tag, .ct-field label, .ct-note { transition: none; } }

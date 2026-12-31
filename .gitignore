@@ -6,3 +6,4 @@ playwright-report/
 dist/
 .astro/
 tools/building/out
+__pycache__/

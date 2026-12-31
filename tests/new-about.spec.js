@@ -119,11 +119,11 @@ test('the rooms are plain pictures for those who ask for less motion', async ({ 
 });
 
 test('every page speaks in the same sizes: titles, section titles, headings and text', async ({ page, isMobile }) => {
-  const roles = { title: 'h1 .line, .street h1, .ab-hero h1', section: '.services-intro h2, .partners h2, .statement h2, .ab-floor > .wrap > h2, .ab-story h2, .ab-gallery > h2, .stop h3, .panel h2' + (isMobile ? ', .plate-title' : ''), sub: '.kicker, .trust h2, .ab-floor h3, .ab-values h2', text: '.lede, .street p, .statement p, .ab-hero p, .ab-story p, .ab-values p, .ab-bio p' };
+  const roles = { title: 'h1 .line, .street h1, .ab-hero h1, .ct-words h1', section: 'form h2, .ct-office h2, .services-intro h2, .partners h2, .statement h2, .ab-floor > .wrap > h2, .ab-story h2, .ab-gallery > h2, .stop h3, .panel h2' + (isMobile ? ', .plate-title' : ''), sub: '.kicker, .trust h2, .ab-floor h3, .ab-values h2', text: '.ct-words > p, .ct-office address, .lede, .street p, .statement p, .ab-hero p, .ab-story p, .ab-values p, .ab-bio p' };
   const sizes = {}, colours = {};
-  for (const name of ['index', 'services', 'aboutus']) {
+  for (const name of ['index', 'services', 'aboutus', 'contact']) {
     await page.goto(`/${name}.html`); const seen = await page.evaluate((r) => Object.entries(r).map(([role, q]) => [role, [...document.querySelectorAll(q)].map((e) => [getComputedStyle(e).fontSize, getComputedStyle(e).color, e.className])]), roles);
-    for (const [role, list] of seen) { expect(list.length, `${role} on ${name}`).toBeGreaterThan(role === 'sub' && name === 'services' ? -1 : 0); for (const [size, colour, kind] of list) { (sizes[role] ??= new Set()).add(size); if (role !== 'sub' && kind !== 'ab-role') (colours[role] ??= new Set()).add(colour); } }
+    for (const [role, list] of seen) { expect(list.length, `${role} on ${name}`).toBeGreaterThan(role === 'sub' && /services|contact/.test(name) ? -1 : 0); for (const [size, colour, kind] of list) { (sizes[role] ??= new Set()).add(size); if (role !== 'sub' && kind !== 'ab-role') (colours[role] ??= new Set()).add(colour); } }
   }
   for (const role of Object.keys(roles)) expect([...sizes[role]], role).toHaveLength(1);
   for (const role of Object.keys(colours)) expect([...colours[role]], role).toHaveLength(1);

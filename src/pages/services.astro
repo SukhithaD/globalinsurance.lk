@@ -85,7 +85,7 @@ const line = route.map(([x, y], i) => {
               <h2 tabindex="-1">{s.title}</h2>
               <p>{s.summary}</p>
               <ul>{s.covers.map((c) => <li><Icon name="check" size={18} /><span>{c.text ? <><strong>{c.title}:</strong> {c.text}</> : c.title}</span></li>)}</ul>
-              <a class="btn" data-press href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
+              <a class="btn" data-press href={`contact.html?service=${s.id}#contact-form`}><span>Get a Quote</span><Icon name="arrow" /></a>
             </div>
             {services[i + 1] && <button type="button" class="onward" data-step="1"><span>Next: {services[i + 1].title}</span><Icon name="arrow" size={18} /></button>}
           </article>

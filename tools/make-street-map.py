@@ -1,4 +1,4 @@
-"""Draws the street map around the office (src/assets/colombo.json).
+"""Draws the street map around the office (tools/office/streets.json).
   python3 tools/make-street-map.py <folder with seg, bld, wat, use, land .pkl>
 Data: Overture Maps 2026-12-16 (OpenStreetMap contributors, ODbL). Needs numpy and shapely."""
 import json, math, pickle, sys
@@ -64,6 +64,6 @@ for minor, dist, n, x, y, t, want in sorted(labels):
 city['names'] = [[n, x, y, round(t, 2), big] for n, x, y, t, w, big in kept]
 places = [(name(r), g) for r, g in use if name(r) and poly(g) and r['subtype'] in ('park', 'medical', 'education', 'recreation') and abs(g.centroid.x) < 900 and abs(g.centroid.y) < 420 and g.area > 5000]
 city['places'] = [[n, round(g.representative_point().x), round(g.representative_point().y)] for n, g in places]
-text = json.dumps(city, separators=(',', ':'), ensure_ascii=False); (OUT / 'colombo.json').write_text(text)
-import gzip; print('colombo.json', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB sent;', len(bld), 'buildings', len(city['trees']) // 2, 'trees', {k: len(v) // 1024 for k, v in city.items()})
+text = json.dumps(city, separators=(',', ':'), ensure_ascii=False); (Path(__file__).parent / 'office/streets.json').write_text(text)
+import gzip; print('streets.json', len(text) // 1024, 'KB,', len(gzip.compress(text.encode())) // 1024, 'KB sent;', len(bld), 'buildings', len(city['trees']) // 2, 'trees', {k: len(v) // 1024 for k, v in city.items()})
 print(city['places']); print([k[0] for k in kept])

@@ -1,0 +1,80 @@
+---
+import { getImage } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import { Icon } from '../components/Icon';
+import { contact, formKey, services } from '../lib/services';
+import modelFile from '../assets/office/model.webp';
+import carFile from '../assets/office/car.webp';
+import markFile from '../../Assets/logo.jpg';
+import '../styles/contact.css';
+
+// The streets around the office as a scale model of our own, from real map data and measurements (tools/office/model.py prints these places).
+const widths = [1000, 1600, 2400], files = await Promise.all(widths.map((width) => getImage({ src: modelFile, width, format: 'webp', quality: 82 })));
+const model = { src: files[1].src, srcset: files.map((f, i) => `${f.src} ${widths[i]}w`).join(', '), width: modelFile.width, height: modelFile.height };
+const mark = await getImage({ src: markFile, width: 200, format: 'webp', quality: 90 });
+const ROUTE = [[0.3196, 0.5743], [0.4256, 0.5846], [0.5187, 0.5923], [0.5934, 0.5977], [0.6652, 0.602]].map(([x, y]) => [x * 2400, y * 1100]);
+/** One soft line through all the points. */
+const line = ROUTE.slice(1).reduce((d, p, i) => { const a = ROUTE[Math.max(i - 1, 0)], b = ROUTE[i], c = p, e = ROUTE[Math.min(i + 2, ROUTE.length - 1)]; return `${d}C${[b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map((v) => v.toFixed(1)).join(' ')}`; }, `M${ROUTE[0].map((v) => v.toFixed(1)).join(' ')}`);
+/** The live map from Google, fetched only when it is asked for. The end of the address is the page's own: closer in, and as a map (0) or from the air (1). */
+const live = (metres: number, air: 0 | 1) => `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d${metres}!2d79.8815123!3d6.9138867!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ae2597548972a81%3A0xbae7315ea98bd5df!2sGlobal%20Insurance%20Brokers%20%26%20Services%20(Pvt)%20Ltd!5e${air}!3m2!1sen!2slk!4v1752404442974!5m2!1sen!2slk`;
+const views = [{ id: 'model', name: 'Model', src: '' }, { id: 'map', name: 'Map', src: live(1400, 0) }, { id: 'air', name: 'Satellite', src: live(700, 1) }];
+const ways = [
+  { icon: 'phone', label: 'Phone Number', text: contact.phone, href: contact.tel },
+  { icon: 'chat', label: 'WhatsApp', text: contact.phone, href: contact.whatsapp, away: true },
+  { icon: 'mail', label: 'Email Us', text: contact.email, href: `mailto:${contact.email}` },
+  { icon: 'pin', label: 'Registered Office', text: contact.address[0].replace(/,$/, ''), href: '#office' },
+] as const;
+---
+<Page current="Contact Us" title="Contact Us | GIBS (Pvt) Ltd." description="Reach out to Global Insurance Brokers & Services (Pvt) Ltd by form, phone, WhatsApp or email, or visit our registered office at 89 1/1, Cotta Road, Colombo 08.">
+  <section class="ct-open wrap">
+    <div class="ct-words">
+      <h1>Reach Out to Us</h1>
+      <p>Feel free to reach out to us in case of queries or doubts. We would be more than happy to help you.</p>
+    </div>
+
+    <div class="ct-card" id="contact-form">
+      <form action="https://api.web3forms.com/submit" method="post" data-key={formKey} data-to={contact.email} data-chat={contact.whatsapp}>
+        <h2>Need expert assistance?</h2>
+        <p>We are here to help you.</p>
+        <input type="hidden" name="access_key" value={formKey} />
+        <input type="hidden" name="from_name" value="GIBS website" />
+        <input type="hidden" name="subject" value="New enquiry from the GIBS website" />
+        <input class="ct-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="ct-fields">
+          <div class="ct-field"><input id="ct-name" name="name" type="text" autocomplete="name" placeholder=" " maxlength="120" required aria-describedby="ct-name-note" /><label for="ct-name">Name</label><p class="ct-note" id="ct-name-note"></p></div>
+          <div class="ct-field ct-half"><input id="ct-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder=" " maxlength="200" required aria-describedby="ct-email-note" /><label for="ct-email">Email</label><p class="ct-note" id="ct-email-note"></p></div>
+          <div class="ct-field ct-half"><input id="ct-phone" name="phone" type="tel" autocomplete="tel" placeholder=" " maxlength="40" required aria-describedby="ct-phone-note" /><label for="ct-phone">Phone Number</label><p class="ct-note" id="ct-phone-note"></p></div>
+          <fieldset class="ct-about"><legend>Which service? <span>(optional)</span></legend><div>{services.map((s) => <label data-press><input type="radio" name="service" value={s.name} data-id={s.id} /><span>{s.name.replace(/ Insurance$/, '').replace(' & Specialty', '')}</span></label>)}</div></fieldset>
+          <div class="ct-field"><textarea id="ct-message" name="message" rows="3" placeholder=" " maxlength="4000" required aria-describedby="ct-message-note"></textarea><label for="ct-message">Message</label><p class="ct-note" id="ct-message-note"></p></div>
+        </div>
+        <div class="ct-send"><button class="btn" type="submit" data-press><span class="ct-label"><span>Submit</span><span aria-hidden="true">Sending</span></span><span class="ct-end"><Icon name="arrow" /><i></i></span></button></div>
+        <p class="ct-trouble" role="alert"></p>
+      </form>
+      <div class="ct-done" tabindex="-1" hidden>
+        <svg viewBox="0 0 96 96" width="96" height="96" fill="none" aria-hidden="true"><circle cx="48" cy="48" r="44" pathLength="1" /><path d="m30 49.5 12.5 12.5L67 36" pathLength="1" /></svg>
+        <h2></h2><p></p>
+        <button type="button" class="ct-again" data-press>Write another message</button>
+      </div>
+    </div>
+    <ul class="ct-ways">{ways.map((w) => <li><a data-press href={w.href} {...('away' in w ? { target: '_blank', rel: 'noopener' } : {})}><span class="disc"><Icon name={w.icon} size={22} /></span><span><small>{w.label}</small>{w.text}</span></a></li>)}</ul>
+  </section>
+
+  <section class="ct-place" data-play aria-labelledby="office">
+    <a class="ct-map" href={contact.map} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+      <span class="ct-model">
+        <img {...model} sizes="(max-width: 860px) 1100px, 100vw" alt="" loading="lazy" />
+        <svg viewBox="0 0 2400 1100" fill="none"><clipPath id="ct-tower"><path d="M853 0H2400V1100H853z" /></clipPath><path id="ct-street" d="M1830 694 2390 716" /><text><textPath href="#ct-street">Cotta Road</textPath></text><g clip-path="url(#ct-tower)"><path class="ct-route" d={line} pathLength="1" /><image class="ct-car" href={carFile.src} width={carFile.width} height={carFile.height} /></g></svg>
+        <span class="ct-tag"><img src={mark.src} width={mark.attributes.width} height={mark.attributes.height} alt="" loading="lazy" /></span>
+      </span>
+    </a>
+    <div class="ct-live"></div>
+    <div class="wrap"><div class="ct-office">
+      <h2 id="office">Registered Office</h2>
+      <address>{contact.address[0]}<br />{contact.address[1]}</address>
+      <div class="ct-views" role="group" aria-label="See the office on">{views.map((v, i) => <button type="button" data-press data-view={v.id} data-src={v.src} aria-pressed={i ? 'false' : 'true'}>{v.name}</button>)}</div>
+      <a class="btn" data-press href={contact.map} target="_blank" rel="noopener"><span>Open in Google Maps</span><Icon name="arrow" /></a>
+    </div></div>
+    <p class="ct-credit">© OpenStreetMap contributors, Overture Maps. <a href="credits.txt">Heights and trees</a></p>
+  </section>
+  <script>import '../scripts/contact.ts';</script>
+</Page>
