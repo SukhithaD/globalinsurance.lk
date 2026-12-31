@@ -1,14 +1,10 @@
-// The model follows whichever service is open. Opening and closing is the browser's own <details>,
+// The picture follows whichever service is open. Opening and closing is the browser's own <details>,
 // so the page works fully without this file.
-import { camera } from '../lib/model';
-import type { ServiceId } from '../lib/services';
-
-const stage = document.querySelector<HTMLElement>('.cover-stage')!;
+const pictures = [...document.querySelectorAll<HTMLElement>('.cover-stage img')];
 const items = [...document.querySelectorAll<HTMLDetailsElement>('.cover-item')];
 items.forEach((item) => item.addEventListener('toggle', () => {
-  const open = items.find((i) => i.open);
-  stage.style.cssText = camera((open?.id as ServiceId) ?? 'liability'); // nothing open: the whole model
-  if (!item.open) return;
+  if (!item.open) return; // with everything closed, the last picture stays
+  pictures.forEach((p) => p.toggleAttribute('data-on', p.dataset.for === item.id));
   // The one above has just closed, so bring this heading back into view if it slid under the header.
   setTimeout(() => { const top = item.getBoundingClientRect().top; if (top < 80) scrollBy({ top: top - 84, behavior: 'smooth' }); }, 440);
 }));
@@ -17,8 +13,14 @@ items.forEach((item) => item.addEventListener('toggle', () => {
 function fromAddress(first = false) {
   const item = items.find((i) => `#${i.id}` === location.hash);
   if (!item) return;
-  item.open = true;
-  requestAnimationFrame(() => item.scrollIntoView({ block: 'start', behavior: first ? 'instant' : 'smooth' }));
+  if (!first) { item.open = true; requestAnimationFrame(() => item.scrollIntoView({ block: 'start', behavior: 'smooth' })); return; }
+  // Arriving from another page: already open, in place and with its picture, nothing to watch unfold.
+  const list = item.parentElement!;
+  list.dataset.still = '';
+  pictures.forEach((p) => { const on = p.dataset.for === item.id; p.toggleAttribute('data-on', on); if (on) (p as HTMLImageElement).loading = 'eager'; });
+  items.forEach((i) => { i.open = i === item; });
+  item.scrollIntoView({ block: 'start', behavior: 'instant' });
+  setTimeout(() => { delete list.dataset.still; }, 300);
 }
 addEventListener('hashchange', () => fromAddress());
 fromAddress(true);

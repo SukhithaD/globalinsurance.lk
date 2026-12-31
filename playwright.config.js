@@ -1,6 +1,6 @@
 const { defineConfig, devices } = require('@playwright/test');
 const desktop = devices['Desktop Chrome'], mobile = devices['Pixel 7'];
-const now = { testMatch: ['site.spec.js', 'home.spec.js'] }, next = { testMatch: 'new-home.spec.js' };
+const now = { testMatch: ['site.spec.js', 'home.spec.js'] }, next = { testMatch: ['new-home.spec.js', 'new-services.spec.js'] };
 
 // "current" is the live design, "new" is the rebuilt site (build it first: npm run build).
 module.exports = defineConfig({

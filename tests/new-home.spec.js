@@ -33,7 +33,7 @@ test('each service tile links to the Services page and its icon plays once, then
 test('each message has its artwork: the model links to services, the globe spins with the partners', async ({ page, isMobile }) => {
   await page.getByRole('button', { name: 'Pause animations' }).first().click();
   await expect(page.getByAltText(/scale model/)).toBeVisible();
-  await expect(page.locator('.place')).toHaveCount(5);
+  await expect(page.locator('.place')).toHaveCount(6);
   await page.locator('.place').first().focus();
   await page.getByRole('link', { name: 'Motor Insurance' }).first().hover();
   await expect(page.locator('.world')).toHaveAttribute('data-ready', 'true', { timeout: 15000 });

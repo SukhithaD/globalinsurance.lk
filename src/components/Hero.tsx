@@ -6,11 +6,12 @@ import { PauseMotion, useMotionPaused } from './PauseMotion';
 const messages = [['Live Your Life', 'We will', 'Look after', 'The rest'], ['We are', 'Celebrating', '20 Years of', 'Excellence!']];
 // Where each building stands on the model, in percent of the picture.
 const places = [
-  { id: 'property', name: 'Property Insurance', x: 31, y: 45, w: 25, h: 30 },
-  { id: 'motor', name: 'Motor Insurance', x: 24, y: 65, w: 11, h: 9 },
-  { id: 'personal', name: 'Personal Insurance', x: 34.5, y: 23, w: 23, h: 19 },
-  { id: 'group', name: 'Group Insurance', x: 62.5, y: 22.5, w: 24, h: 42 },
-  { id: 'engineering', name: 'Engineering Insurance', x: 77.5, y: 47, w: 22, h: 25 },
+  { id: 'motor', name: 'Motor Insurance', x: 43.9, y: 74, w: 11, h: 10 },
+  { id: 'property', name: 'Property Insurance', x: 25.6, y: 59, w: 27, h: 33 },
+  { id: 'engineering', name: 'Engineering Insurance', x: 76, y: 29.5, w: 20, h: 25 },
+  { id: 'personal', name: 'Personal Insurance', x: 25.5, y: 30, w: 25, h: 22 },
+  { id: 'group', name: 'Group Insurance', x: 53, y: 31, w: 23, h: 38 },
+  { id: 'liability', name: 'Liability & Specialty Insurance', x: 76.9, y: 57, w: 22, h: 25 },
 ];
 export interface HeroProps { model: { src: string; srcset: string; width: number; height: number }; logos: { name: string; src: string }[] }
 
@@ -56,7 +57,7 @@ export default function Hero({ model, logos }: HeroProps) {
     <section className="hero" onPointerMove={lean}>
       <div className="scene town" ref={scene} data-active={!world} inert={world}>
         <div className="model">
-          <img src={model.src} srcset={model.srcset} sizes="(max-width: 448px) 107vw, (max-width: 860px) 480px, min(50vw, 760px)" width={model.width} height={model.height} alt="A scale model of a home with a car, a clinic, an office building and a warehouse" fetchpriority="high" />
+          <img src={model.src} srcset={model.srcset} sizes="(max-width: 430px) 107vw, (max-width: 860px) 460px, min(50vw, 760px)" width={model.width} height={model.height} alt="A scale model of a town with a car, a home, a clinic, an office building, a construction site and a warehouse" fetchpriority="high" />
           {places.map((p) => <a key={p.id} className="place" href={`services.html#${p.id}`} style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}%`, height: `${p.h}%` }} {...hold}><span>{p.name}</span></a>)}
         </div>
         <div className="drift" aria-hidden="true"><div className="drift-row">{[...logos, ...logos].map((l, i) => <span className="logo-card" key={i}><img src={l.src} alt="" decoding="async" fetchpriority="low" /></span>)}</div></div>
