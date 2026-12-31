@@ -25,6 +25,6 @@ export const services: Service[] = [
       { title: 'Fidelity Guarantee', text: 'Covers financial losses from dishonest acts by employees.' }] },
 ];
 
-export const contact = { phone: '+94 77 7315844', tel: 'tel:+94777315844', email: 'nalin@globalinsurance.lk',
+export const contact = { phone: '+94 77 731 5844', tel: 'tel:+94777315844', email: 'nalin@globalinsurance.lk',
   address: ['89 1/1, Cotta Road, Colombo 08,', 'Sri Lanka'],
   map: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Global Insurance Brokers & Services (Pvt) Ltd, 89 1/1 Cotta Road, Colombo 08, Sri Lanka')}` };

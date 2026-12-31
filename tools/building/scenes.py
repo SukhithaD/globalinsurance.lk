@@ -4,6 +4,13 @@
 import sys,time,os; from real import *
 name,W,spp=sys.argv[-3],int(sys.argv[-2]),int(sys.argv[-1]); t=time.time(); s=reset(); mats()
 r=math.radians
+SHELL=set(); _light,_slats,_box=light,slats,box  # the room itself: walls, floor, panelling and rugs
+def light(): _light(); SHELL.update(D.objects)
+def slats(*a): old=set(D.objects); _slats(*a); SHELL.update(set(D.objects)-old)
+def box(*a,**k):
+    old=set(D.objects); o=_box(*a,**k)
+    if 'rug' in a: SHELL.update(set(D.objects)-old)
+    return o
 P={}; PIVOT=dict(arrow=(0,-1.55,1.0),tube=(-4.05,-1.6,1.155),umbrella=(3.75,-1.6,.30))
 def reception():
     room(); light(); box(-4.35,-2.0,.012,3.5,2.3,.014,'rug',b=.006); sofa(-4.75,-1.25,0,2.3); armchair(-3.0,-2.0,r(-62)); roundtable(-4.5,-2.35); roundtable(-4.05,-2.75,.26,.46,'white')
@@ -31,6 +38,13 @@ def boardroom():
     box(-.55,-1.72,.76,.34,.24,.014,'steel',b=.004,rot=.1); cyl(.02,-1.85,.76,.085,.20,'blue',b=.01); grass(.02,-1.85,.94,.42,8)
     for x in(-2.0,1.2): cyl(x,-1.78,.76,.032,.10,'glass',b=.002)
     palm(-5.6,-1.2,0,2.25,1.05,21); palm(5.7,-1.2,0,1.9,.95,22,14); box(4.85,-.42,0,1.0,.42,.62,'oak',b=.012); cyl(4.65,-.42,.62,.07,.22,'white',b=.01); return 400
-H=globals()[name](); camera(view=13.2,W=W,H=round(W*H/1440)); print('built',round(time.time()-t,1)); render(os.getcwd()+f'/out/r2-{name}{os.environ.get('SHADE','')}-{W}.png',spp); print(name,'done',round(time.time()-t,1))
+H=globals()[name](); camera(view=13.2,W=W,H=round(W*H/1440)); 
+BARE='-bare' if os.environ.get('BARE') else ''
+if BARE:  # the furniture unseen, but its shadows left: what comes to light behind an edge that moves
+    for o in D.objects:
+        if o not in SHELL: o.visible_camera=False
+if os.environ.get('DEPTH'): depth(os.getcwd()+f'/out/r2-{name}-depth.png'); sys.exit()
+if BARE: render(os.getcwd()+f'/out/r2-{name}-bare.png',spp); sys.exit()
+render(os.getcwd()+f'/out/r2-{name}{os.environ.get('SHADE','')}-{W}.png',spp); print(name,'done',round(time.time()-t,1))
 
 for k,o in ({} if os.environ.get('SHADE') else P).items(): layer(k,o,PIVOT[k],W,0,os.getcwd()+f'/out/r2-{k}-{W}.png',spp)

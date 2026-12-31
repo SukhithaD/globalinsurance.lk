@@ -15,5 +15,10 @@ shade=lambda n: np.asarray(Image.open(f'{B}r2-{n}-shade-1200.png').convert('RGBA
 for n in ('reception','values','boardroom','gallery'):
     a=load(n); s=shade(n); top=np.median(s[:len(s)//12,:,:3].reshape(-1,3),0); g=wall/top; gains.append(g); print(n,a.shape,g.round(3))
     put(a,g).convert('RGB').save(f'src/assets/building/{n}.webp',quality=92,method=5); put(s,g).convert('RGB').save(f'src/assets/building/{n}-shade.webp',quality=90,method=5)
+from PIL import ImageFilter
+near=lambda f: Image.open(f'{B}r2-{f}.png').convert('L')
+for n,g in zip(('reception','values','boardroom','gallery'),gains):  # how near everything is , and the bare room behind it
+    near(n+'-depth').filter(ImageFilter.MaxFilter(3)).save(f'src/assets/building/{n}-near.webp',lossless=True,method=6)
+    put(np.asarray(Image.open(f'{B}r2-{n}-bare.png').convert('RGBA')).astype(float),g).convert('RGB').save(f'src/assets/building/{n}-bare.webp',quality=86,method=5)
 for n in ('arrow','tube','umbrella'): put(load(n),g,False).save(f'src/assets/building/{n}.webp',quality=92,method=5)
 rules='\n'.join(l[1:].strip() for l in open(B+'r2.log') if l.startswith('@')); p='src/styles/about.css'; s=open(p).read(); s=re.sub(r'\.ab-(arrow|tube|umbrella) \{ --l[^\n]*\n','',s); s=s.replace('/*parts*/\n','/*parts*/\n'+rules+'\n'); open(p,'w').write(s)

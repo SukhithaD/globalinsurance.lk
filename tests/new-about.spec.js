@@ -78,9 +78,38 @@ test('the page opens at the GIBS desk, and its words are there at once, dark on 
 test('the sun comes in and the three objects move once, as they come into view, and end complete', async ({ page }) => {
   const now = (q) => page.locator(q).evaluateAll((els) => els.map((e) => { const s = getComputedStyle(e); return `${s.opacity} ${s.transform}`; })), done = '1 none';
   expect((await now('.ab-arrow:visible')).map((s) => s[0])).toEqual(['0']); expect(await now('.ab-tube:visible, .ab-umbrella:visible')).not.toContain(done);
-  expect(new Set((await now('.ab-floor .ab-shade:visible')).map((s) => s[0]))).toEqual(new Set(['1']));
+  expect((await now('.ab-team .ab-shade')).map((s) => s[0])).toEqual(['1']);
   for (const q of ['.ab-hero .ab-scene', '.ab-values .ab-scene:visible', '.ab-chairman', '.ab-leaders li', '.ab-team .ab-scene', '.ab-gallery .ab-scene']) for (const el of await page.locator(q).all()) { await el.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(700); }
-  await expect.poll(async () => [...new Set(await now('.ab-part:visible, .ab-portrait'))], { timeout: 6000 }).toEqual([done]); await expect.poll(async () => [...new Set((await now('.ab-shade:visible')).map((s) => s[0]))]).toEqual(['0']);
+  await expect.poll(async () => [...new Set(await now('.ab-part:visible, .ab-portrait'))], { timeout: 6000 }).toEqual([done]); await expect.poll(async () => (await now('.ab-shade:visible')).filter((s) => s[0] !== '0')).toEqual([]);
+});
+
+test('the rooms have depth: they answer the pointer and the scroll, and so do the objects in them', async ({ page, isMobile }) => {
+  // the test machine has no graphics chip, so time is told to it as a chip would keep it; otherwise the page rightly falls back to plain pictures
+  await page.addInitScript(() => { const next = requestAnimationFrame.bind(window); let t = performance.now(); window.requestAnimationFrame = (f) => next(() => f((t += 16.6))); });
+  await page.reload({ waitUntil: 'networkidle' }); const hero = page.locator('.ab-hero .ab-scene'), sign = () => page.locator('.ab-sign').evaluate((e) => (e.style.translate || '0px 0px').split(' ').map(parseFloat));
+  await expect(hero).toHaveAttribute('data-deep', '', { timeout: 12000 }); await expect(hero.locator('canvas')).toBeVisible(); await expect(hero.locator('> img').first()).toBeHidden();
+  if (isMobile) { const before = (await sign())[1]; await page.evaluate(() => scrollBy({ top: 200, behavior: 'instant' })); await expect.poll(async () => Math.abs((await sign())[1] - before)).toBeGreaterThan(0.05); return; }
+  await page.mouse.move(5, 500); await expect.poll(async () => (await sign())[0]).toBeGreaterThan(0.4); await page.mouse.move(1275, 500); await expect.poll(async () => (await sign())[0]).toBeLessThan(-0.4);
+  await page.evaluate(() => document.querySelector('.ab-values').scrollIntoView({ block: 'end', behavior: 'instant' })); const tube = page.locator('.ab-values > .ab-scene .ab-tube'), arrow = page.locator('.ab-values > .ab-scene .ab-arrow'), angle = () => tube.evaluate((e) => parseFloat(e.style.rotate || 0));
+  const stand = await tube.boundingBox(); await page.mouse.move(stand.x + 500, stand.y - 300); await expect.poll(angle).toBeLessThan(-1); await page.mouse.move(stand.x + 400, stand.y + 200); await expect.poll(angle).toBeGreaterThan(3);
+  const moving = () => arrow.evaluate((e) => e.getAnimations().some((a) => a.playState === 'running')); await expect.poll(moving, { timeout: 9000 }).toBe(false);
+  await page.locator('.ab-values > .ab-scene .ab-toy[data-toy="1"]').click(); expect(await moving()).toBe(true); await expect.poll(moving, { timeout: 9000 }).toBe(false); await expect(arrow).toHaveCSS('opacity', '1');
+});
+
+test('the rooms are plain pictures for those who ask for less motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
+  await expect(page.locator('.ab-depth')).toHaveCount(0); await expect(page.locator('.ab-hero .ab-scene > img').first()).toBeVisible();
+});
+
+test('every page speaks in the same sizes: titles, section titles, headings and text', async ({ page }) => {
+  const roles = { title: 'h1 .line, .street h1, .ab-hero h1', section: '.services-intro h2, .partners h2, .statement h2, .ab-floor > .wrap > h2, .ab-story h2, .ab-gallery > h2', sub: '.kicker, .trust h2, .stop h3, .ab-floor h3, .ab-values h2', text: '.lede, .street p, .statement p, .ab-hero p, .ab-story p, .ab-values p, .ab-bio p' };
+  const sizes = {}, colours = {};
+  for (const name of ['index', 'services', 'aboutus']) {
+    await page.goto(`/${name}.html`); const seen = await page.evaluate((r) => Object.entries(r).map(([role, q]) => [role, [...document.querySelectorAll(q)].map((e) => [getComputedStyle(e).fontSize, getComputedStyle(e).color, e.className])]), roles);
+    for (const [role, list] of seen) { expect(list.length, `${role} on ${name}`).toBeGreaterThan(role === 'sub' ? 1 : 0); for (const [size, colour, kind] of list) { (sizes[role] ??= new Set()).add(size); if (role !== 'sub' && kind !== 'ab-role') (colours[role] ??= new Set()).add(colour); } }
+  }
+  for (const role of Object.keys(roles)) expect([...sizes[role]], role).toHaveLength(1);
+  for (const role of Object.keys(colours)) expect([...colours[role]], role).toHaveLength(1);
 });
 
 test('the photos pour out of the word Gallery as it is reached, and go back into it on the way up', async ({ page }) => {

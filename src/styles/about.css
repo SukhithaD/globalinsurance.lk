@@ -2,8 +2,8 @@
    room below them stands on the slab. Every name starts with "ab-", so nothing here touches another page. */
 .ab-hero { position: relative; overflow: clip; text-align: center; background: linear-gradient(#fff, var(--page) 160px); }
 .ab-hero .wrap { padding-top: clamp(44px, 4.6vw, 72px); }
-.ab-hero h1 { font-size: clamp(38px, 4.3vw, 62px); line-height: 1.2; color: #0b1b45; }
-.ab-hero p { max-width: 60ch; margin: 14px auto 0; font-size: clamp(17px, 1.4vw, 20px); color: var(--ink); text-wrap: balance; }
+.ab-hero h1 { font-size: var(--t-title); }
+.ab-hero p { max-width: 60ch; margin: 14px auto 0; font-size: var(--t-text); line-height: 1.75; color: var(--c-text); text-wrap: balance; }
 /* Words rise into place as they sharpen: after Arc UI's TextReveal (uiarc.dev, MIT, (c) 2026 Elia Kuratli). */
 .ab-clip { display: inline-block; vertical-align: top; padding: 0.1em 0.16em 0.24em; margin: -0.1em -0.16em -0.24em; mask-image: linear-gradient(#000 calc(100% - 0.18em), transparent); }
 .ab-clip > span { display: inline-block; animation: ab-rise 620ms var(--ease) calc(var(--i) * 60ms) backwards; }
@@ -14,21 +14,24 @@
 .ab-floor > .wrap { position: relative; z-index: 1; padding-top: clamp(72px, 7.4vw, 108px); }
 .ab-scene { position: relative; left: 50%; width: 100%; min-width: 1000px; translate: -50% 0; pointer-events: none; }
 .ab-scene > img:first-child { display: block; width: 100%; height: auto; }
-.ab-scene > :is(img:first-child, .ab-shade) { mask: linear-gradient(transparent, #000 46%); }
+.ab-scene > :is(img:first-child, .ab-shade, .ab-depth) { mask: linear-gradient(transparent, #000 46%); }
 /* The sun comes in as you arrive: the same room without it lies on top and clears away. */
 .ab-shade { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2200ms cubic-bezier(0.4, 0, 0.3, 1) 150ms; }
 .ab-scene:not([data-seen]) > .ab-shade { opacity: 1; }
+/* the same room with depth (scripts/rooms.ts) takes the place of both pictures */
+.ab-depth { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ab-scene[data-deep] > :is(img:first-child, .ab-shade) { visibility: hidden; }
 
-.ab-floor h2 { font-size: clamp(30px, 3.3vw, 48px); color: #0b1b45; }
-.ab-floor h3, .ab-floor article h2 { font-size: clamp(21px, 1.74vw, 25px); line-height: 1.25; color: #0b1b45; }
-.ab-floor :is(p, li) { font-size: clamp(17px, 1.32vw, 19px); line-height: 1.75; color: var(--ink); text-wrap: pretty; }
-.ab-floor strong { font-weight: 600; color: #0b1b45; }
+.ab-floor h2 { font-size: var(--t-section); }
+.ab-floor h3, .ab-floor article h2 { font-size: var(--t-sub); line-height: 1.25; }
+.ab-floor :is(p, li) { font-size: var(--t-text); line-height: 1.75; color: var(--c-text); text-wrap: pretty; }
+.ab-floor strong { font-weight: 600; color: var(--c-title); }
 
 .ab-about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 48px clamp(48px, 8vw, 116px); }
 .ab-story p { margin-top: 20px; }
 .ab-story .btn { margin-top: 30px; }
 /* The year rolls on from 2007 to 2027: after Arc UI's SlotText (MIT). */
-.ab-floor .ab-years { font-size: clamp(30px, 3.3vw, 48px); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; color: var(--blue); }
+.ab-floor .ab-years { font-size: var(--t-section); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; color: var(--blue); }
 .ab-reel { position: relative; display: inline-block; height: 1.2em; overflow: hidden; vertical-align: top; font-style: normal; mask-image: linear-gradient(transparent 2%, #000 22%, #000 84%, transparent 98%); }
 .ab-reel s { visibility: hidden; } /* keeps the place exactly as wide as the last figure */
 .ab-reel b { position: absolute; inset: 0 -0.2em auto; text-align: center; font-weight: inherit; transform: translateY(calc(var(--n) * -1.2em)); }
@@ -49,26 +52,31 @@
 .ab-values > .ab-scene { min-width: 0; }
 /* The sign behind the reception desk, and three objects that each make one movement as you arrive (tools/building/objects.py).
    Their places are read off the model, as shares of the picture. */
-.ab-sign { position: absolute; left: 50%; top: 25%; width: 9.4%; height: auto; translate: -50% 0; box-shadow: 3px 6px 10px -3px rgb(20 14 6 / 0.55); }
+.ab-sign { position: absolute; left: 45.3%; top: 25%; width: 9.4%; height: auto; box-shadow: 3px 6px 10px -3px rgb(20 14 6 / 0.55); }
 /*parts*/
 .ab-arrow { --l: 49.171%; --b: 52.316%; --wd: 4.809%; --hg: 7.843%; transform-origin: 17.2% 84.9%; }
 .ab-tube { --l: 10.283%; --b: 47.872%; --wd: 11.708%; --hg: 21.188%; transform-origin: 49.9% 51.6%; }
 .ab-umbrella { --l: 75.812%; --b: 28.879%; --wd: 11.207%; --hg: 32.385%; transform-origin: 49.5% 89.2%; }
 .ab-part { position: absolute; left: var(--l); bottom: var(--b); width: var(--wd); height: var(--hg); will-change: transform; }
+/* where each object can be touched, to see it move again */
+.ab-toy { position: absolute; top: 24%; bottom: 22%; width: 13%; pointer-events: auto; cursor: pointer; touch-action: manipulation; }
+.ab-toy[data-toy='1'] { width: 9.2%; }
 .ab-tube:not([data-seen]) { transform: rotate(30deg); }
-.ab-tube[data-seen] { animation: ab-raise 1900ms cubic-bezier(0.32, 0, 0.12, 1) 350ms backwards; }
+.ab-tube[data-seen] { animation: ab-raise 1900ms cubic-bezier(0.32, 0, 0.12, 1) var(--wait, 350ms) backwards; }
 @keyframes ab-raise { from { transform: rotate(30deg); } }
 .ab-arrow:not([data-seen]) { opacity: 0; }
-.ab-arrow[data-seen] { animation: ab-fly 420ms linear 900ms backwards, ab-quiver 620ms ease-out 1320ms; }
+.ab-arrow[data-seen] { animation: ab-fly 420ms linear var(--wait, 900ms) backwards, ab-quiver 620ms ease-out calc(var(--wait, 900ms) + 420ms); }
 @keyframes ab-fly { from { opacity: 0; transform: translate(560%, -520%); } 22% { opacity: 1; } }
 @keyframes ab-quiver { 12% { rotate: 2.2deg; } 30% { rotate: -1.6deg; } 50% { rotate: 1deg; } 70% { rotate: -0.5deg; } 88% { rotate: 0.2deg; } }
 .ab-umbrella:not([data-seen]) { transform: rotate(-13deg); }
-.ab-umbrella[data-seen] { animation: ab-rock 2600ms ease-in-out 500ms backwards; }
+.ab-umbrella[data-seen] { animation: ab-rock 2600ms ease-in-out var(--wait, 500ms) backwards; }
 @keyframes ab-rock { from { transform: rotate(-13deg); } 26% { transform: rotate(5.5deg); } 48% { transform: rotate(-2.6deg); } 68% { transform: rotate(1.1deg); } 86% { transform: rotate(-0.4deg); } }
 
 .ab-team > .wrap > h2, .ab-sub { text-align: center; }
 .ab-sub { margin-top: 14px; }
-.ab-portrait img { display: block; width: 100%; height: auto; border-radius: 14px; object-fit: cover; box-shadow: 0 26px 44px -28px rgb(9 31 88 / 0.5); }
+.ab-portrait { overflow: hidden; border-radius: 14px; box-shadow: 0 26px 44px -28px rgb(9 31 88 / 0.5); }
+.ab-portrait img { display: block; width: 100%; height: auto; object-fit: cover; transition: scale 900ms var(--ease); }
+@media (hover: hover) and (pointer: fine) { .ab-portrait:hover img { scale: 1.035; } }
 .ab-chairman { display: grid; grid-template-columns: minmax(0, 4.8fr) minmax(0, 7fr); gap: clamp(40px, 5.6vw, 80px); align-items: center; margin-top: clamp(40px, 4.6vw, 66px); }
 .ab-role { margin-top: 4px; }
 .ab-floor .ab-role { font-weight: 600; color: var(--blue); }
@@ -100,7 +108,6 @@
 @media (min-width: 1700px) { .ab-room { height: calc(var(--block) * 1.36); } }
 @media (min-width: 2200px) { .ab-room { height: calc(var(--block) * 1.54); } }
 @media (max-width: 860px) {
-  .ab-hero h1 { font-size: clamp(27px, 8.2vw, 42px); }
   .ab-about { grid-template-columns: minmax(0, 1fr); }
   .ab-values .wrap { column-gap: 28px; }
   .ab-leaders { gap: 28px; }

@@ -4,9 +4,10 @@
 import arrow from '../assets/building/arrow.webp';
 import umbrella from '../assets/building/umbrella.webp';
 import tube from '../assets/building/tube.webp';
-const { scene, shade, sizes, only } = Astro.props;
+const { scene, shade, near, bare, sizes, only } = Astro.props;
 const parts = [['ab-tube', tube], ['ab-arrow', arrow], ['ab-umbrella', umbrella]] as const;
 ---
-<div class="ab-scene" data-play><img {...scene} sizes={sizes} alt="" loading="lazy" /><img class="ab-shade" {...shade} sizes={sizes} alt="" loading="lazy" />
-  {parts.map(([name, part], i) => (only === undefined || only === i) && <img class={`ab-part ${name}`} data-play src={part.src} width={part.width} height={part.height} alt="" loading="lazy" />)}
+<div class="ab-scene" data-play data-near={near} data-bare={bare}><img {...scene} sizes={sizes} alt="" loading="lazy" /><img class="ab-shade" {...shade} sizes={sizes} alt="" loading="lazy" />
+  {parts.map(([name, part], i) => (only === undefined || only === i) && <img class={`ab-part ${name}`} data-play data-near="0.351" src={part.src} width={part.width} height={part.height} alt="" loading="lazy" />)}
+  {parts.map((_, i) => (only === undefined || only === i) && <span class="ab-toy" data-toy={i} style={`left:${[9.6, 45.4, 75.4][i]}%`} aria-hidden="true" />)}
 </div>

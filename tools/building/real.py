@@ -172,6 +172,11 @@ def camera(view=13.2,W=1440,H=700): return kit.camera(view=view,W=W,H=H,bottom=-
 def made(f,*a):
     """the visible things that a call adds to the scene"""
     old=set(D.objects); f(*a); return [o for o in D.objects if o not in old and o.type in('MESH','CURVE')]
+def depth(path):
+    """how near every point of the room is: white at the edge of the slab, black at the wall and behind it"""
+    s=bpy.context.scene; m=D.materials.new('near'); m.use_nodes=True; t=m.node_tree; t.nodes.clear(); c=t.nodes.new('ShaderNodeCameraData'); r=t.nodes.new('ShaderNodeMapRange'); e=t.nodes.new('ShaderNodeEmission'); o=t.nodes.new('ShaderNodeOutputMaterial')
+    r.inputs['From Min'].default_value=17.05; r.inputs['From Max'].default_value=12.35; t.links.new(c.outputs['View Z Depth'],r.inputs['Value']); t.links.new(r.outputs['Result'],e.inputs['Color']); t.links.new(e.outputs[0],o.inputs['Surface'])
+    bpy.context.view_layer.material_override=m; v=s.view_settings; v.view_transform='Raw'; v.look='None'; v.exposure=0; v.gamma=1; s.cycles.use_denoising=False; s.render.film_transparent=False; render(path,12)
 def layer(name,objs,pivot,W,H,path,spp,pad=.015):
     """one moving part alone on a clear ground, cut out close; prints where it goes on the picture, in shares of it"""
     from bpy_extras.object_utils import world_to_camera_view as w2c

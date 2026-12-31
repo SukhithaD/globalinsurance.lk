@@ -20,6 +20,14 @@ import receptionShade from '../assets/building/reception-shade.webp';
 import valuesShade from '../assets/building/values-shade.webp';
 import boardroomShade from '../assets/building/boardroom-shade.webp';
 import galleryShade from '../assets/building/gallery-shade.webp';
+import receptionNear from '../assets/building/reception-near.webp';
+import valuesNear from '../assets/building/values-near.webp';
+import boardroomNear from '../assets/building/boardroom-near.webp';
+import galleryNear from '../assets/building/gallery-near.webp';
+import receptionBare from '../assets/building/reception-bare.webp';
+import valuesBare from '../assets/building/values-bare.webp';
+import boardroomBare from '../assets/building/boardroom-bare.webp';
+import galleryBare from '../assets/building/gallery-bare.webp';
 import markFile from '../../Assets/logo.jpg';
 import '../styles/about.css';
 
@@ -56,7 +64,7 @@ const values = [
       <h1 aria-label="Your Trusted Partner in Protection">{'Your Trusted Partner in Protection'.split(' ').map((word, i) => <Fragment><span class="ab-clip" aria-hidden="true"><span style={`--i:${i}`}>{word}</span></span>{' '}</Fragment>)}</h1>
       <p>Learn more about our journey, our values, and the team dedicated to safeguarding your interests.</p>
     </div>
-    <div class="ab-scene" data-play><img {...scenes.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" fetchpriority="high" /><img class="ab-shade" {...shades.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" /><img class="ab-sign" src={mark.src} width={mark.attributes.width} height={mark.attributes.height} alt="" /></div>
+    <div class="ab-scene" data-play data-near={receptionNear.src} data-bare={receptionBare.src}><img {...scenes.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" fetchpriority="high" /><img class="ab-shade" {...shades.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" /><img class="ab-sign" data-near="0.05" src={mark.src} width={mark.attributes.width} height={mark.attributes.height} alt="" /></div>
   </section>
 
   <section class="ab-floor ab-gibs">
@@ -71,14 +79,14 @@ const values = [
         <p class="ab-years" data-play><span class="sr-only">2007 to 2027</span><span aria-hidden="true">2007 – 20<i class="ab-reel" style="--n:2"><s>2</s><b>{[0, 1, 2].map((n) => <u>{n}</u>)}</b></i><i class="ab-reel" style="--n:20"><s>7</s><b>{Array.from({ length: 21 }, (_, n) => <u>{(n + 7) % 10}</u>)}</b></i></span></p>
         <p>20 years of excellence</p>
         <h3>Our Credentials</h3>
-        <ul>{([['Insurance Regulatory Commission of Sri Lanka', ircsl], ['Sri Lanka Insurance Brokers Association', sliba], ['National Chamber of Commerce of Sri Lanka', nccsl]] as const).map(([name, logo], i) => <li><span><img src={logo.src} width={logo.width} height={logo.height} alt="" /></span>{name}</li>)}</ul>
+        <ul>{([['Insurance Regulatory Commission of Sri Lanka', ircsl], ['Sri Lanka Insurance Brokers Association', sliba], ['National Chamber of Commerce of Sri Lanka', nccsl]] as const).map(([name, logo]) => <li><span><img src={logo.src} width={logo.width} height={logo.height} alt="" /></span>{name}</li>)}</ul>
       </div>
     </div>
   </section>
 
   <section class="ab-floor ab-values">
-    <div class="wrap">{values.map(([title, , text], i) => <article><div><h2>{title}</h2><p>{text}</p></div><div class="ab-window" style={`--at:${[16.1, 50, 83.9][i]}%`}><ValuesScene scene={scenes.values} shade={shades.values} sizes="330vw" only={i} /></div></article>)}</div>
-    <ValuesScene scene={scenes.values} shade={shades.values} sizes="100vw" />
+    <div class="wrap">{values.map(([title, , text], i) => <article><div><h2>{title}</h2><p>{text}</p></div><div class="ab-window" style={`--at:${[16.1, 50, 83.9][i]}%`}><ValuesScene scene={scenes.values} shade={shades.values} near={valuesNear.src} bare={valuesBare.src} sizes="330vw" only={i} /></div></article>)}</div>
+    <ValuesScene scene={scenes.values} shade={shades.values} near={valuesNear.src} bare={valuesBare.src} sizes="100vw" />
   </section>
 
   <section class="ab-floor ab-team">
@@ -97,7 +105,7 @@ const values = [
       </article>
       <ul class="ab-leaders">{leaders.map((l, i) => <li><div class="ab-portrait" data-reveal style={`--i:${i * 2}`}><img {...l.photo} sizes="(max-width: 860px) 40vw, 260px" style={`object-position:${l.at}`} alt={l.name} loading="lazy" /></div><div><h3>{l.name}</h3><p class="ab-role">{l.role}</p></div></li>)}</ul>
     </div>
-    <div class="ab-scene" data-play><img {...scenes.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
+    <div class="ab-scene" data-play data-near={boardroomNear.src} data-bare={boardroomBare.src}><img {...scenes.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
   </section>
 
   <section class="ab-floor ab-gallery" aria-roledescription="carousel" aria-labelledby="gallery">
@@ -115,7 +123,7 @@ const values = [
       <PauseMotion client:idle />
       <button type="button" class="round" data-press data-turn="1" aria-label="Turn to the next photos"><Icon name="arrow" size={20} /></button>
     </div>
-    <div class="ab-scene" data-play><img {...scenes.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
+    <div class="ab-scene" data-play data-near={galleryNear.src} data-bare={galleryBare.src}><img {...scenes.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
   </section>
   <noscript><style is:inline>.ab-arrow, .ab-portrait { opacity: 1 !important; } .ab-tube, .ab-umbrella { transform: none !important; } .ab-shade { display: none !important; } .ab-room:not([data-ready]) { overflow-x: auto; height: auto; opacity: 1; animation: none; } .ab-turn, .ab-wall, .ab-col { position: static; transform: none; margin: 0; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-controls { display: none; }</style></noscript>
   <script>import '../scripts/about.ts';</script>
