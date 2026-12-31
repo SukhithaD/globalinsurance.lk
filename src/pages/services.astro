@@ -4,7 +4,7 @@ import Page from '../layouts/Page.astro';
 import { getImage } from 'astro:assets';
 import { Icon } from '../components/Icon';
 import { services } from '../lib/services';
-import { stops, route } from '../lib/journey';
+import { stops, route, cutouts } from '../lib/journey';
 import streetFile from '../assets/journey/street.webp';
 import roadFile from '../assets/journey/road.webp';
 
@@ -17,6 +17,10 @@ const road = await sized(roadFile, [1200, 1600, 2160]);
 // The same road after the storm. The switch appears by itself once src/assets/journey/road-storm.webp is there.
 const stormFile = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/journey/road-storm.webp', { eager: true }))[0]?.default;
 const storm = stormFile && (await sized(stormFile, [1200, 1600, 2160]));
+
+// Each place by itself: it stays in daylight while everything around it dims.
+const litFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/journey/lit/*.webp', { eager: true });
+const lit = services.map((s) => { const [l, t, r, b] = cutouts[s.id]; return { id: s.id, src: litFiles[`../assets/journey/lit/${s.id}.webp`].default.src, style: `left:${l / 11}%;top:${t / 19.56}%;width:${(r - l) / 11}%;height:${(b - t) / 19.56}%` }; });
 
 // A smooth line through the middle of the road.
 const line = route.map(([x, y], i) => {
@@ -44,7 +48,7 @@ const line = route.map(([x, y], i) => {
     <div class="road">
       <img class="road-picture" {...road} sizes="(max-width: 860px) 215vw, 100vw" alt="" loading="lazy" decoding="async" />
       <div class="drawn" aria-hidden="true"><svg class="route" viewBox="0 0 1100 1956" preserveAspectRatio="none"><path d={line} /></svg></div>
-      <div class="spotlight" aria-hidden="true"></div>
+      <div class="dusk" aria-hidden="true">{lit.map((l) => <img data-lit-for={l.id} data-src={l.src} style={l.style} alt="" />)}</div>
       {services.map((s) => { const p = stops[s.id]; return (
         <Fragment>
           <div class="place-area" data-open={s.id} aria-hidden="true" style={`left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`}></div>
@@ -53,33 +57,42 @@ const line = route.map(([x, y], i) => {
           </a>
         </Fragment>); })}
     </div>
+    <div class="plate">
+      {services.map((s) => <a data-open={s.id} href={`#${s.id}`}><span class="plate-title">{s.title}</span><span class="stop-more">See what’s covered<Icon name="arrow" size={18} /></span></a>)}
+    </div>
   </section>
 
   <dialog class="closeup" aria-label="Service details">
-    <div class="view" aria-hidden="true"><div class="closeup-picture">
-      <img class="closeup-calm" width={road.width} height={road.height} alt="" />
-      {storm && <div class="front"><img class="closeup-storm" data-srcset={storm.srcset} data-src={storm.src} width={storm.width} height={storm.height} alt="" /></div>}
-    </div></div>
-    {storm && <div class="weather" role="group" aria-label="Show this place"><button type="button" data-weather="calm" aria-pressed="true">A normal day</button><button type="button" data-weather="storm" aria-pressed="false">When it happens</button></div>}
-    <div class="panel">
+    <div class="tour">
+      <div class="view">
+        <div class="closeup-picture" aria-hidden="true">
+          <img class="closeup-calm" width={road.width} height={road.height} alt="" />
+          {storm && <div class="front"><img class="closeup-storm" data-srcset={storm.srcset} data-src={storm.src} width={storm.width} height={storm.height} alt="" /></div>}
+        </div>
+        {storm && <div class="rain" aria-hidden="true"><div></div><div></div></div>}
+        {storm && <div class="weather" role="group" aria-label="Show this place"><button type="button" data-weather="calm" aria-pressed="true">A normal day</button><button type="button" data-weather="storm" aria-pressed="false">When it happens</button></div>}
+      </div>
       <div class="panel-bar">
         <button type="button" class="round" data-step="-1" aria-label="Previous service"><Icon name="arrow" size={20} /></button>
         <button type="button" class="round" data-step="1" aria-label="Next service"><Icon name="arrow" size={20} /></button>
         <span class="count" aria-hidden="true"></span>
         <button type="button" class="round close" data-close aria-label="Close"><span></span><span></span></button>
       </div>
-      <div class="panel-body">
-        {services.map((s) => (
+      <div class="panel">
+        {services.map((s, i) => (
           <article id={s.id}>
-            <h2 tabindex="-1">{s.title}</h2>
-            <p>{s.summary}</p>
-            <ul>{s.covers.map((c) => <li><Icon name="check" size={18} /><span>{c.text ? <><strong>{c.title}:</strong> {c.text}</> : c.title}</span></li>)}</ul>
-            <a class="btn" data-press href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
+            <div class="chapter">
+              <h2 tabindex="-1">{s.title}</h2>
+              <p>{s.summary}</p>
+              <ul>{s.covers.map((c) => <li><Icon name="check" size={18} /><span>{c.text ? <><strong>{c.title}:</strong> {c.text}</> : c.title}</span></li>)}</ul>
+              <a class="btn" data-press href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
+            </div>
+            {services[i + 1] && <button type="button" class="onward" data-step="1"><span>Next: {services[i + 1].title}</span><Icon name="arrow" size={18} /></button>}
           </article>
         ))}
       </div>
     </div>
   </dialog>
-  <noscript><style is:inline>.closeup { display: block; position: static; width: auto; height: auto; } .closeup article { margin-bottom: 40px; } .stop { opacity: 1 !important; } .view, .panel-bar, .weather { display: none; } .panel { position: static; width: auto; translate: none !important; } .panel article { grid-area: auto; }</style></noscript>
+  <noscript><style is:inline>.closeup { display: block; position: static; width: auto; height: auto; }  .stop { opacity: 1 !important; } .view, .panel-bar, .onward, .plate { display: none !important; } .closeup .panel { width: auto; translate: none !important; } .closeup .panel article { min-height: 0; padding-block: 24px; }</style></noscript>
   <script>import '../scripts/journey.ts';</script>
 </Page>

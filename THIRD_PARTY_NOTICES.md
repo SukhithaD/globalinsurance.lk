@@ -13,6 +13,8 @@ from the Khronos glTF Sample Assets, recoloured and resized by us; CC BY 4.0 is 
 - **SheenChair**, the chairs (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair): (c) 2020, Wayfair, LLC, CC0-1.0, Eric Chadwick for Everything.
 - Studio light: Poly Haven (https://polyhaven.com), CC0.
 
+- GIBS Sans (`src/assets/fonts/gibs-sans.woff2`): a renamed subset of Mona Sans, (c) 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), SIL Open Font License 1.1, see `src/assets/fonts/OFL.txt`.
+
 ## MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

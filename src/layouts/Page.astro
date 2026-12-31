@@ -7,8 +7,7 @@ import { contact } from '../lib/services';
 import { art } from '../lib/art';
 import logoFile from '../../Assets/logo-header.webp';
 import footerLogo from '../../Assets/logo.jpg';
-import font400 from '../../Assets/fonts/poppins-v23-latin-regular.woff2?url';
-import font600 from '../../Assets/fonts/poppins-v23-latin-600.woff2?url';
+import font from '../assets/fonts/gibs-sans.woff2?url';
 
 interface Props { title: string; description: string; current: 'Home' | 'Services' | 'About Us' | 'Contact Us' }
 const { title, description, current } = Astro.props;
@@ -25,8 +24,7 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
     <link rel="license" href="credits.txt" />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href={mark.src} type="image/webp" />
-    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={font600} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; }</style></noscript>
   </head>
   <body>

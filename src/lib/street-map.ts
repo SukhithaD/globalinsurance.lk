@@ -28,9 +28,9 @@ export function readCity(data: City) {
     if (words) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.5; ctx.globalAlpha = words;
       const write = (text: string, mx: number, my: number, turn: number, font: string, color: string) => { ctx.setTransform(base); ctx.translate(x + mx * scale, y + my * scale); ctx.rotate(turn); ctx.font = font; ctx.strokeText(text, 0, 0.5); ctx.fillStyle = color; ctx.fillText(text, 0, 0.5); };
-      for (const [n, mx, my] of data.places) { ctx.strokeStyle = '#eef3ee'; write(n, mx, my, 0, '400 12px Poppins', '#4d6652'); }
+      for (const [n, mx, my] of data.places) { ctx.strokeStyle = '#eef3ee'; write(n, mx, my, 0, '400 12px "GIBS Sans"', '#4d6652'); }
       ctx.strokeStyle = '#fff';
-      for (const [n, mx, my, turn, big] of data.names) write(n, mx, my, turn, big ? '600 12.5px Poppins' : '400 11px Poppins', big ? '#33415f' : '#66718a');
+      for (const [n, mx, my, turn, big] of data.names) write(n, mx, my, turn, big ? '600 12.5px "GIBS Sans"' : '400 11px "GIBS Sans"', big ? '#33415f' : '#66718a');
     }
     ctx.setTransform(base); ctx.globalAlpha = 1;
   };

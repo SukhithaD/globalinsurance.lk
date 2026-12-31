@@ -13,3 +13,9 @@ export const stops: Record<ServiceId, Stop> = {
 };
 /** The middle of the road, in the picture's own units (1100 by 1956). */
 export const route = [[560, 22], [527, 52], [600, 122], [700, 195], [740, 262], [700, 325], [590, 385], [470, 448], [385, 510], [362, 556], [385, 610], [470, 660], [600, 715], [715, 775], [750, 832], [715, 890], [600, 942], [470, 1010], [395, 1070], [383, 1125], [425, 1165], [510, 1232], [610, 1295], [705, 1332], [752, 1385], [748, 1440], [690, 1510], [585, 1580], [560, 1650]];
+
+/** The picture of each place alone, cut out by tools/journey/cutouts.py: left, top, right and bottom on the road picture. */
+export const cutouts: Record<ServiceId, [number, number, number, number]> = {
+  motor: [110, 185, 575, 485], property: [485, 375, 1085, 790], engineering: [42, 515, 685, 1045],
+  personal: [510, 965, 1078, 1310], group: [15, 1125, 602, 1640], liability: [545, 1455, 1100, 1890],
+};

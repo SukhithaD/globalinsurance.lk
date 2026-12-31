@@ -94,7 +94,7 @@ function tick(now: number) {
     room.x += (x - room.x) * k; room.y += (y - room.y) * k; draw(room, now);
     busy ||= sways || Math.abs(x - room.x) + Math.abs(y - room.y) > 1e-5 || !room.since || now - room.since < 3000;
   }
-  aim(k); frame = (busy || turning) && !document.hidden ? requestAnimationFrame(tick) : 0;
+  frame = busy && !document.hidden ? requestAnimationFrame(tick) : 0;
 }
 /** A phone or laptop that cannot keep up is asked for less, step by step, so the page itself always scrolls smoothly. */
 function spare(took: number) {
@@ -103,27 +103,6 @@ function spare(took: number) {
   if (level === 3) for (const r of rooms.splice(0)) { r.canvas.remove(); r.box.removeAttribute('data-deep'); r.parts.forEach((p) => { p.el.style.translate = ''; }); r.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 }
 function wake() { if (!frame && rooms.some((r) => r.inView)) { last = performance.now(); frame = requestAnimationFrame(tick); } }
-
-/* The telescope follows the pointer, as far as its stand lets it. */
-const tube = document.querySelector<HTMLElement>('.ab-values > .ab-scene .ab-tube'); let angle = 0, goal = 0, turning = false;
-function aim(k: number) { if (!tube) return; angle += (goal - angle) * k; turning = Math.abs(goal - angle) > 0.02; tube.style.rotate = `${angle.toFixed(2)}deg`; }
-document.querySelector('.ab-values')?.addEventListener('pointermove', (event) => {
-  const e = event as PointerEvent; if (!tube || e.pointerType !== 'mouse') return;
-  const r = tube.parentElement!.getBoundingClientRect(), dx = Math.max(e.clientX - (r.left + r.width * 0.161), 60), dy = e.clientY - (r.top + r.height * 0.42);
-  goal = Math.max(-16, Math.min(14, (Math.atan2(dy, dx) * 180) / Math.PI + 27)); wake();
-});
-document.querySelector('.ab-values')?.addEventListener('pointerleave', () => { goal = 0; wake(); });
-
-/* Each object plays its movement again when it, or the words above it, are touched; it always finishes first. */
-function play(part: HTMLElement | null) {
-  if (!part?.hasAttribute('data-seen') || part.getAnimations().some((a) => a instanceof CSSAnimation && a.playState === 'running')) return;
-  part.removeAttribute('data-seen'); part.style.setProperty('--wait', '0ms'); void part.offsetWidth; part.setAttribute('data-seen', '');
-}
-document.querySelectorAll<HTMLElement>('.ab-values article').forEach((article, i) => {
-  const shown = () => play([...document.querySelectorAll<HTMLElement>(`.ab-values ${['.ab-tube', '.ab-arrow', '.ab-umbrella'][i]}`)].find((e) => e.offsetWidth) ?? null);
-  article.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && i) shown(); });
-  document.querySelectorAll<HTMLElement>(`.ab-toy[data-toy="${i}"]`).forEach((toy) => { toy.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && i) shown(); }); toy.addEventListener('click', shown); });
-});
 
 export function openRooms() {
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; wake(); }, { passive: true });

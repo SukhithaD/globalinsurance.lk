@@ -6,7 +6,7 @@ const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (v: number, low: number, high: number) => Math.min(Math.max(v, low), high);
 
-/* 0. Frames are hung, and the objects of the values floor move, once they are properly in view. */
+/* 0. The sun comes into each room once it is properly in view. */
 const arrive = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute('data-seen', ''); arrive.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' });
 document.querySelectorAll('[data-play]').forEach((e) => arrive.observe(e));
 if (!still.matches) openRooms();

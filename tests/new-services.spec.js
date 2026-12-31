@@ -1,20 +1,22 @@
 const { test, expect } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
 const ids = ['motor', 'property', 'engineering', 'personal', 'group', 'liability'];
-const settled = (page) => expect.poll(() => page.evaluate(() => document.querySelector('.closeup').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length)).toBe(0);
-const onScreen = (page, id) => page.evaluate((id) => { const a = document.querySelector(`.stop[data-open="${id}"]`).getBoundingClientRect(); return a.top < innerHeight && a.bottom > 0 && a.left < innerWidth && a.right > 0; }, id);
+// at rest: the view has arrived, and nothing slides any more (the rain never ends, so it does not count)
+const settled = (page) => expect.poll(() => page.evaluate(() => { const d = document.querySelector('.closeup'); return d.hasAttribute('data-moving') || d.getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity); }), { timeout: 15000 }).toBe(false);
+const current = (page) => page.locator('.closeup article[data-current]').getAttribute('data-service');
+const onScreen = (page, id) => page.evaluate((id) => { const a = document.querySelector(`.place-area[data-open="${id}"]`).getBoundingClientRect(); return a.top < innerHeight && a.bottom > 0 && a.left < innerWidth && a.right > 0; }, id);
 
 test.beforeEach(async ({ page }) => { await page.goto('/services.html', { waitUntil: 'networkidle' }); });
 
-test('every place on the road opens its details, and closing returns to it', async ({ page }) => {
+test('every place on the road opens its details, and closing returns to it', async ({ page, isMobile }) => {
   await expect(page.locator('.stop')).toHaveCount(6);
   for (const id of ids) {
-    const stop = page.locator(`.stop[data-open="${id}"]`);
-    await stop.evaluate((el) => scrollTo({ top: scrollY + el.getBoundingClientRect().top - innerHeight * 0.72, behavior: 'instant' }));
-    await expect.poll(() => stop.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
-    await stop.click();
-    await expect(page.locator(`#${id}`)).toBeVisible(); await expect(page.locator('.closeup article:visible')).toHaveCount(1);
-    await expect(page.locator(`#${id} li`).first()).toBeVisible(); await expect(page.locator(`#${id} .btn`)).toHaveAttribute('href', 'contact.html#contact-form');
+    // on phones the name of the passing place stands on the plate; elsewhere the names are written on the road
+    await page.locator(`.place-area[data-open="${id}"]`).evaluate((el) => { const r = el.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight * 0.53, behavior: 'instant' }); });
+    const link = page.locator(isMobile ? `.plate a[data-open="${id}"]` : `.stop[data-open="${id}"]`);
+    if (isMobile) await expect(page.locator('.plate a:visible')).toHaveCount(1);
+    await link.click(); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); expect(await current(page)).toBe(id);
+    await expect(page.locator(`[data-service="${id}"] h2`)).toBeInViewport(); await expect(page.locator(`[data-service="${id}"] li`).first()).toBeInViewport(); await expect(page.locator(`[data-service="${id}"] .btn`)).toHaveAttribute('href', 'contact.html#contact-form');
     await expect(page).toHaveURL(new RegExp(`#${id}$`)); await settled(page);
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('.closeup')).toBeHidden(); await expect(page).toHaveURL(/services\.html$/);
@@ -22,15 +24,37 @@ test('every place on the road opens its details, and closing returns to it', asy
   }
 });
 
+test('scrolling goes from one service to the next, also in the storm, and closing stays at the last one', async ({ page, isMobile }) => {
+  await page.locator('.stop[data-open="property"]').evaluate((el) => el.click()); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page);
+  const view = () => page.locator('.closeup-picture').evaluate((e) => e.style.transform), storm = page.getByRole('button', { name: 'When it happens' });
+  await storm.click(); await settled(page); const before = await view();
+  const cdp = isMobile && await page.context().newCDPSession(page); // a real swipe on phones, a turn of the wheel elsewhere
+  const scroll = async (by) => { if (isMobile) for (const [type, y] of [['touchStart', 600], ...Array.from({ length: 12 }, (_, i) => ['touchMove', 600 - Math.sign(by) * i * 24]), ['touchEnd']]) { await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: 200, y }] : [] }); await page.waitForTimeout(16); } else { await page.mouse.move(400, 300); await page.mouse.wheel(0, by); } };
+  // a small movement is enough: the rest of the way is completed for the visitor
+  await scroll(120); await expect.poll(() => current(page), { timeout: 9000 }).toBe('engineering'); await settled(page); expect(await view()).not.toBe(before);
+  await expect(page.locator('[data-service="engineering"] h2')).toBeInViewport(); await expect(page).toHaveURL(/#engineering$/); await expect(storm).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('.front')).toBeVisible();
+  await scroll(-120); await expect.poll(() => current(page), { timeout: 9000 }).toBe('property'); await settled(page); expect(await view()).toBe(before);
+  const next = page.getByRole('button', { name: 'Next service' }); for (const id of ids.slice(2)) { await next.click(); await expect.poll(() => current(page), { timeout: 9000 }).toBe(id); } await settled(page); await expect(next).toBeDisabled();
+  await page.getByRole('button', { name: 'Close' }).click(); await expect(page.locator('.closeup')).toBeHidden(); await page.waitForTimeout(400);
+  expect(await onScreen(page, 'liability')).toBe(true); expect(await onScreen(page, 'property')).toBe(false); await expect(page).toHaveURL(/services\.html$/);
+});
+
+test('pointing at a place keeps it in daylight while the rest dims', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'there is nothing to point with on a phone');
+  const stop = page.locator('.stop[data-open="property"]'), lit = page.locator('.dusk img[data-on]'); await stop.evaluate((el) => scrollTo({ top: scrollY + el.getBoundingClientRect().top - 300, behavior: 'instant' }));
+  await stop.locator('h3').hover(); await expect(lit).toHaveCount(1); await expect(lit).toHaveAttribute('data-lit-for', 'property'); await expect(lit).toHaveCSS('opacity', '1'); await expect(stop).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.mouse.move(700, 20); await expect(lit).toHaveCount(0);
+});
+
 test('the place that was chosen is what the close-up shows', async ({ page }) => {
   for (const id of ids) {
     await page.goto('about:blank'); await page.goto(`/services.html#${id}`);
-    await expect(page.locator(`#${id}`)).toBeVisible(); await settled(page);
+    await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page);
     const seen = await page.evaluate(async (id) => {
-      const area = document.querySelector(`.place-area[data-open="${id}"]`).style, w = document.querySelector('.closeup-picture').getBoundingClientRect(), panel = document.querySelector('.panel').getBoundingClientRect();
+      const area = document.querySelector(`.place-area[data-open="${id}"]`).style, w = document.querySelector('.closeup-picture').getBoundingClientRect(), panel = document.querySelector('.panel').getBoundingClientRect(), view = document.querySelector('.view').getBoundingClientRect();
       const box = (k, size, start) => start + parseFloat(area[k]) / 100 * size;
       const l = box('left', w.width, w.left), t = box('top', w.height, w.top), r = l + parseFloat(area.width) / 100 * w.width, b = t + parseFloat(area.height) / 100 * w.height;
-      const side = panel.left > 10; const right = side ? panel.left : innerWidth, bottom = side ? innerHeight : panel.top;
+      const side = panel.left > 10; const right = side ? panel.left : innerWidth, bottom = view.bottom;
       return l > -20 && t > -20 && r < right + 20 && b < bottom + 20;
     }, id);
     expect(seen, id).toBe(true);
@@ -39,24 +63,24 @@ test('the place that was chosen is what the close-up shows', async ({ page }) =>
 
 test('next, previous, arrow keys, Escape and the back button', async ({ page }) => {
   await page.goto('about:blank'); await page.goto('/services.html');
-  await page.locator('.stop[data-open="motor"]').evaluate((el) => el.click()); await expect(page.locator('#motor')).toBeVisible();
-  await page.getByRole('button', { name: 'Next service' }).click(); await expect(page.locator('#property')).toBeVisible();
-  await page.keyboard.press('ArrowRight'); await expect(page.locator('#engineering')).toBeVisible();
-  await page.getByRole('button', { name: 'Previous service' }).click(); await expect(page.locator('#property')).toBeVisible();
+  const at = (id) => expect.poll(() => current(page), { timeout: 9000 }).toBe(id), openAt = async (id) => { await page.locator(`.stop[data-open="${id}"]`).evaluate((el) => el.click()); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page); await at(id); };
+  await openAt('motor'); await expect(page.getByRole('button', { name: 'Previous service' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Next service' }).click(); await at('property'); await settled(page);
+  await page.keyboard.press('ArrowRight'); await at('engineering'); await settled(page);
+  await page.getByRole('button', { name: 'Previous service' }).click(); await at('property');
+  await page.locator('[data-service="property"] .onward').click(); await at('engineering');
   await page.keyboard.press('Escape'); await expect(page.locator('.closeup')).toBeHidden();
-  await page.locator('.stop[data-open="group"]').evaluate((el) => el.click()); await expect(page.locator('#group')).toBeVisible();
-  await page.goBack(); await expect(page.locator('.closeup')).toBeHidden(); await expect(page).toHaveURL(/services\.html$/);
+  await openAt('group'); await page.goBack(); await expect(page.locator('.closeup')).toBeHidden(); await expect(page).toHaveURL(/services\.html$/);
 });
 
 test('the storm switch, once its picture is there', async ({ page }) => {
-  await page.locator('.stop[data-open="motor"]').evaluate((el) => el.click()); await settled(page);
+  await page.locator('.stop[data-open="motor"]').evaluate((el) => el.click()); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page);
   const storm = page.locator('.closeup-storm'); test.skip(!(await storm.count()), 'no storm picture yet');
   await page.getByRole('button', { name: 'When it happens' }).click(); await settled(page);
   // the storm covers everything that is on screen, and lies exactly over the calm picture
   expect(await page.evaluate(() => { const f = document.querySelector('.front').getBoundingClientRect(), s = document.querySelector('.closeup-storm').getBoundingClientRect(), c = document.querySelector('.closeup-calm').getBoundingClientRect(), p = document.querySelector('.panel').getBoundingClientRect(); return f.right >= (p.left > 10 ? p.left : Math.min(innerWidth, c.right)) - 1 && Math.abs(s.left - c.left) < 0.6 && Math.abs(s.top - c.top) < 0.6; })).toBe(true);
   await expect.poll(() => storm.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
-  await page.getByRole('button', { name: 'Next service' }).click(); await expect(page.locator('.front')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'A normal day' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'A normal day' }).click(); await settled(page); await expect(page.locator('.front')).toBeHidden(); await expect(page.locator('.rain')).toHaveCSS('opacity', '0');
 });
 
 test('everything is readable without scripts', async ({ browser, baseURL }) => {
@@ -80,5 +104,5 @@ test('accessibility, on the road and in the close-up', async ({ page }) => {
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[data-reveal]')].every((e) => getComputedStyle(e).opacity === '1'))).toBe(true);
   const issues = async () => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`);
   expect(await issues()).toEqual([]);
-  await page.locator('.stop[data-open="personal"]').evaluate((el) => el.click()); await settled(page); expect(await issues()).toEqual([]);
+  await page.locator('.stop[data-open="personal"]').evaluate((el) => el.click()); await expect(page.locator('.closeup')).toHaveAttribute('data-in', ''); await settled(page); expect(await issues()).toEqual([]);
 });
