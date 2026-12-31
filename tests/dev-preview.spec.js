@@ -10,6 +10,6 @@ test('every page opens in the live preview, directly and by clicking', async ({ 
   await page.goto('/'); await page.locator('.hero .btn').click();
   await expect(page).toHaveURL(/services\.html$/); await expect(page).toHaveTitle(/Insurance Services/);
   await page.goto('/'); await page.locator('.place[href$="#property"]').click();
-  await expect(page.locator('#property')).toHaveAttribute('open', '');
+  await expect(page.locator('#property')).toBeVisible();
   await page.locator('#property .btn').click(); await expect(page).toHaveURL(/contact\.html#contact-form$/); await expect(page.locator('form')).toBeVisible();
 });

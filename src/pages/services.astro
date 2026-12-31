@@ -1,64 +1,85 @@
 ---
-import Page from '../layouts/Page.astro';
 import type { ImageMetadata } from 'astro';
+import Page from '../layouts/Page.astro';
 import { getImage } from 'astro:assets';
 import { Icon } from '../components/Icon';
-import { IconArt } from '../components/IconArt';
 import { services } from '../lib/services';
-import { art } from '../lib/art';
+import { stops, route } from '../lib/journey';
+import streetFile from '../assets/journey/street.webp';
+import roadFile from '../assets/journey/road.webp';
 
-// One picture for each service, prepared by tools/make-service-pictures.py.
-const alt: Record<string, string> = {
-  motor: 'Scale model of a blue car leaving a carport', property: 'Scale model of a two-storey house beside a small shop', engineering: 'Scale model of a building site with a crane and a blue excavator',
-  personal: 'Scale model of a clinic with an ambulance outside', group: 'Scale model of an office building with a blue staff minibus', liability: 'Scale model of a warehouse with a blue forklift',
+const sized = async (src: ImageMetadata, widths: number[], quality = 78) => {
+  const files = await Promise.all(widths.map((width) => getImage({ src, width, format: 'webp', quality })));
+  return { src: files.at(-1)!.src, srcset: files.map((f, i) => `${f.src} ${widths[i]}w`).join(', '), width: src.width, height: src.height };
 };
-const files = import.meta.glob<{ default: ImageMetadata }>('../assets/services/*.webp', { eager: true });
-const pictures = Object.fromEntries(await Promise.all(services.map(async ({ id }) => {
-  const [big, little] = await Promise.all([1200, 680].map((width) => getImage({ src: files[`../assets/services/${id}.webp`].default, width, format: 'webp', quality: 78 })));
-  return [id, { src: big.src, srcset: `${little.src} 680w, ${big.src} 1200w`, width: 1200, height: 1200, alt: alt[id], loading: 'lazy', decoding: 'async' }] as const;
-})));
-// The same six, cut out and standing on one line, for the top of the page.
-const cutouts = import.meta.glob<{ default: ImageMetadata }>('../assets/lineup/*.webp', { eager: true });
-const small = Object.fromEntries(await Promise.all(services.map(async ({ id }) => {
-  const [big, little] = await Promise.all([520, 340].map((width) => getImage({ src: cutouts[`../assets/lineup/${id}.webp`].default, width, format: 'webp', quality: 78 })));
-  return [id, { src: big.src, srcset: `${little.src} 340w, ${big.src} 520w`, width: 720, height: 780, alt: '' }] as const;
-})));
+const street = await sized(streetFile, [1200, 2000, 3000]);
+const road = await sized(roadFile, [1200, 1600, 2160]);
+// The same road after the storm. The switch appears by itself once src/assets/journey/road-storm.webp is there.
+const stormFile = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/journey/road-storm.webp', { eager: true }))[0]?.default;
+const storm = stormFile && (await sized(stormFile, [1200, 1600, 2160]));
+
+// A smooth line through the middle of the road.
+const line = route.map(([x, y], i) => {
+  if (!i) return `M${x} ${y}`;
+  const [p0, p1, p2, p3] = [route[i - 2] ?? route[i - 1], route[i - 1], [x, y], route[i + 1] ?? [x, y]];
+  return `C${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6} ${x} ${y}`;
+}).join('');
 ---
 <Page current="Services" title="Insurance Services | GIBS (Pvt) Ltd." description="Motor, property, engineering, personal, group and liability insurance under one roof, with a team that guides you from choosing a policy to making a claim.">
-  <section class="opening">
-    <div class="wrap opening-copy">
+  <section class="street">
+    <div class="wrap street-copy">
       <h1>Insurance Solutions For All, Under One Roof</h1>
       <p>Live your Life! We will look after the rest.</p>
     </div>
-    <nav class="lineup" aria-label="The six services">
-      {services.map((s, i) => <a href={`#${s.id}`} style={{ '--i': i }}><img {...small[s.id]} sizes="(max-width: 860px) 46vw, 17vw" /><span>{s.name}</span></a>)}
-    </nav>
+    <img {...street} sizes="(max-width: 860px) 250vw, 100vw" alt="A street of scale models: a car, a home, a building site, a clinic, an office and a warehouse" fetchpriority="high" />
   </section>
 
   <section class="statement">
     <p class="wrap" data-reveal>With an unblemished reputation spanning 20 years, our experienced professionals provide a highly client-oriented service. Our qualified staff will guide you through the selection process, helping you make an informed decision that suits your needs and budget. When you need us most, at the time of a claim, our team will be there to guide you through the entire process.</p>
+    <h2 class="wrap" data-reveal>Our Expert Insurance Services</h2>
   </section>
 
-  <section class="cover wrap" id="services">
-    <h2 data-reveal>Our Expert Insurance Services</h2>
-    <div class="cover-grid">
-      <div class="cover-list">
-        {services.map((s, i) => (
-          <details class="cover-item" name="service" id={s.id} data-icon={s.id} open={i === 0}>
-            <summary><IconArt id={s.id} art={art} /><h3>{s.title}</h3><span class="toggle" aria-hidden="true"></span></summary>
-            <div class="cover-body">
-              <img class="shot" {...pictures[s.id]} sizes="(max-width: 500px) 88vw, 440px" />
-              <p>{s.summary}</p>
-              <ul>{s.covers.map((c) => <li><Icon name="check" size={18} /><span>{c.text ? <><strong>{c.title}:</strong> {c.text}</> : c.title}</span></li>)}</ul>
-              <a class="btn" data-press href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
-            </div>
-          </details>
-        ))}
-      </div>
-      <div class="cover-stage">
-        {services.map((s, i) => <img {...pictures[s.id]} data-for={s.id} data-on={i === 0 || undefined} sizes="(min-width: 1240px) 600px, 50vw" />)}
-      </div>
+  <section class="journey" id="services" aria-label="Our Expert Insurance Services">
+    <div class="veil" aria-hidden="true"></div>
+    <div class="road">
+      <img class="road-picture" {...road} sizes="(max-width: 860px) 215vw, 100vw" alt="" loading="lazy" decoding="async" />
+      <div class="drawn" aria-hidden="true"><svg class="route" viewBox="0 0 1100 1956" preserveAspectRatio="none"><path d={line} /></svg></div>
+      <div class="spotlight" aria-hidden="true"></div>
+      {services.map((s) => { const p = stops[s.id]; return (
+        <Fragment>
+          <div class="place-area" data-open={s.id} aria-hidden="true" style={`left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%`}></div>
+          <a class="stop" data-open={s.id} href={`#${s.id}`} style={`--nx:${p.name.x}%;--ny:${p.name.y}%;--nw:${p.name.w}%;--px:${p.x + p.w / 2}%;--py:${p.y + p.h}%`}>
+            <h3>{s.title}</h3><span class="stop-more">See what’s covered<Icon name="arrow" size={18} /></span>
+          </a>
+        </Fragment>); })}
     </div>
   </section>
-  <script>import '../scripts/services.ts';</script>
+
+  <dialog class="closeup" aria-label="Service details">
+    <div class="view" aria-hidden="true"><div class="world">
+      <img class="world-calm" width={road.width} height={road.height} alt="" />
+      {storm && <div class="front"><img class="world-storm" data-srcset={storm.srcset} data-src={storm.src} width={storm.width} height={storm.height} alt="" /></div>}
+    </div></div>
+    {storm && <div class="weather" role="group" aria-label="Show this place"><button type="button" data-weather="calm" aria-pressed="true">A normal day</button><button type="button" data-weather="storm" aria-pressed="false">When it happens</button></div>}
+    <div class="panel">
+      <div class="panel-bar">
+        <button type="button" class="round" data-step="-1" aria-label="Previous service"><Icon name="arrow" size={20} /></button>
+        <button type="button" class="round" data-step="1" aria-label="Next service"><Icon name="arrow" size={20} /></button>
+        <span class="count" aria-hidden="true"></span>
+        <button type="button" class="round close" data-close aria-label="Close"><span></span><span></span></button>
+      </div>
+      <div class="panel-body">
+        {services.map((s) => (
+          <article id={s.id}>
+            <h2 tabindex="-1">{s.title}</h2>
+            <p>{s.summary}</p>
+            <ul>{s.covers.map((c) => <li><Icon name="check" size={18} /><span>{c.text ? <><strong>{c.title}:</strong> {c.text}</> : c.title}</span></li>)}</ul>
+            <a class="btn" data-press href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </dialog>
+  <noscript><style is:inline>.closeup { display: block; position: static; width: auto; height: auto; } .closeup article { margin-bottom: 40px; } .stop { opacity: 1 !important; } .view, .panel-bar, .weather { display: none; } .panel { position: static; width: auto; translate: none !important; } .panel article { grid-area: auto; }</style></noscript>
+  <script>import '../scripts/journey.ts';</script>
 </Page>

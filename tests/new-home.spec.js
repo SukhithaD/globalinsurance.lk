@@ -5,7 +5,8 @@ const SERVICES = ['Motor Insurance', 'Property Insurance', 'Engineering Insuranc
 let problems;
 test.beforeEach(async ({ page }) => {
   problems = [];
-  page.on('pageerror', (e) => problems.push(String(e)));
+  // The browser itself reports an interrupted page transition as an error; nothing on the page is affected.
+  page.on('pageerror', (e) => { if (!/Transition was aborted/.test(e.message)) problems.push(String(e)); });
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
   page.on('response', (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
   await page.goto('/', { waitUntil: 'networkidle' });

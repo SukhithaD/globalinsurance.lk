@@ -1,6 +1,6 @@
 """Prepares the artwork for the site. Usage: python3 tools/make-service-pictures.py <folder with model.webp and six service pictures>
 - model: the pale blue backdrop is removed (the soft shadow is kept) -> src/assets/model.png
-- services: the six backdrops are matched to one identical blue -> src/assets/services/*.webp, and cut out -> src/assets/lineup/*.webp"""
+- services: the six backdrops are matched to one identical blue -> src/assets/services/*.webp"""
 import sys
 import numpy as np
 from PIL import Image
@@ -66,9 +66,3 @@ for name in ['motor', 'property', 'engineering', 'personal', 'group', 'liability
     flat = np.clip(np.abs(nd.gaussian_filter(q, (3, 3, 0)) - target).max(-1, keepdims=True) - 1.5, 0, 3) / 3  # leave the plain area perfectly plain
     q = target * (1 - flat) + q * flat
     Image.fromarray(np.clip(q, 0, 255).round().astype('uint8')).save(f'src/assets/services/{name}.webp', quality=95, method=6)
-    # For the line-up: cut out, all bases the same width and standing on the same line
-    img, alpha, box = cut_out(p, .56)
-    ys, xs = np.where(alpha > .5); low = ys > ys.max() - (ys.max() - ys.min()) * .3
-    left, right, bottom = xs[low].min(), xs[low].max(), ys.max()
-    k = (right - left) / 640; mid = (left + right) / 2
-    img.transform((720, 780), Image.AFFINE, (k, 0, mid - 360 * k, 0, k, bottom - 740 * k), Image.BICUBIC).save(f'src/assets/lineup/{name}.webp', quality=95, method=6)
