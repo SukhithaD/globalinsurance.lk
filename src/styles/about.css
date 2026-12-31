@@ -46,7 +46,15 @@
 
 .ab-values { padding-bottom: clamp(64px, 6.4vw, 100px); background: none; }
 .ab-gibs > .wrap { padding-top: clamp(60px, 5vw, 72px); }
-.ab-values .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(30px, 3.8vw, 56px); }
+.ab-floor.ab-values > .wrap { padding-top: clamp(36px, 3.6vw, 56px); }
+/* The coast: one picture for the three texts below it, each under its own part (scripts/coast.ts). The model itself is as wide as the text. */
+.ab-coast { position: relative; left: 50%; width: 108.7%; translate: -50% 0; aspect-ratio: 2000 / 650; }
+.ab-coast img, .ab-live { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.ab-live { animation: ab-in 700ms ease backwards; }
+@keyframes ab-in { from { opacity: 0; } }
+.ab-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(30px, 3.8vw, 56px); margin-top: 8px; }
+.ab-trio h2 { transition: color 300ms ease; }
+.ab-trio [data-on] h2 { color: var(--blue); }
 .ab-values p { margin-top: 12px; }
 /* The sign behind the reception desk; its place is read off the model, as a share of the picture. */
 .ab-sign { position: absolute; left: 45.3%; top: 25%; width: 9.4%; height: auto; box-shadow: 3px 6px 10px -3px rgb(20 14 6 / 0.55); }
@@ -88,12 +96,12 @@
 @media (min-width: 2200px) { .ab-room { height: calc(var(--block) * 1.54); } }
 @media (max-width: 860px) {
   .ab-about { grid-template-columns: minmax(0, 1fr); }
-  .ab-values .wrap { column-gap: 28px; }
+  .ab-trio { column-gap: 28px; }
   .ab-leaders { gap: 28px; }
   .ab-gallery { --w: min(58vw, 290px); --gap: 12px; }
   .ab-room { height: calc(var(--block) * 1.05); }
 }
-/* Phones: vision, mission and commitment are a floor each, with its own plinth. */
+/* Phones: the coast stays under the menu and moves along as vision, mission and commitment pass below it. */
 @media (max-width: 600px) {
   .ab-chairman, .ab-leaders { grid-template-columns: minmax(0, 1fr); }
   .ab-leaders li { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 22px; align-items: center; }
@@ -101,7 +109,9 @@
   /* the part of each picture that tells the room: the desk, the head of the table, a bench */
   .ab-hero .ab-scene { width: max(1000px, 268vw); }
   .ab-gallery .ab-scene { translate: -32.8% 0; }
-  .ab-values .wrap { grid-template-columns: 1fr; gap: 36px; }
+  .ab-coast { position: sticky; top: 62px; left: auto; translate: none; z-index: 1; width: 100vw; margin-inline: calc(50% - 50vw); height: 62vw; aspect-ratio: auto; background: var(--page); }
+  .ab-coast::after { content: ''; position: absolute; inset: 100% 0 auto; height: 22px; background: linear-gradient(var(--page), transparent); }
+  .ab-trio { grid-template-columns: 1fr; gap: 44px; margin-top: 26px; }
   .ab-story strong:last-child { display: block; }
 }
 @media (prefers-reduced-motion: reduce) { .ab-clip > span, .ab-years .ab-reel b { animation: none !important; } .ab-shade { display: none; } }

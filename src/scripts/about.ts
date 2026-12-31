@@ -1,6 +1,7 @@
 // About Us: the round gallery wall at the end of the page, and the genie its photos pour out of.
 import { createGenie } from './genie';
 import { openRooms } from './rooms';
+import { openCoast } from './coast';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -10,6 +11,7 @@ const clamp = (v: number, low: number, high: number) => Math.min(Math.max(v, low
 const arrive = new IntersectionObserver((all) => all.forEach((e) => { if (e.isIntersecting) { e.target.setAttribute('data-seen', ''); arrive.unobserve(e.target); } }), { rootMargin: '0px 0px -14% 0px' });
 document.querySelectorAll('[data-play]').forEach((e) => arrive.observe(e));
 if (!still.matches) openRooms();
+openCoast(still.matches);
 
 /* 1. The wall. `turn` counts columns and never wraps: a column that has passed behind the visitor moves to the other end,
    so the wall has no end either. Turning and throwing follow Bencho's Carousel (bencho.dev, MIT, (c) 2026 Lorenzo Cabra). */

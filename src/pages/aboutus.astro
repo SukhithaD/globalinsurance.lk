@@ -23,6 +23,9 @@ import galleryNear from '../assets/building/gallery-near.webp';
 import receptionBare from '../assets/building/reception-bare.webp';
 import boardroomBare from '../assets/building/boardroom-bare.webp';
 import galleryBare from '../assets/building/gallery-bare.webp';
+import coastFile from '../assets/coast/coast.webp';
+import coastParts from '../assets/coast/parts.webp';
+import coastData from '../assets/coast/data.webp';
 import markFile from '../../Assets/logo.jpg';
 import '../styles/about.css';
 
@@ -39,6 +42,7 @@ const leaders = await Promise.all([
 const scenes = Object.fromEntries(await Promise.all(Object.entries({ reception: receptionFile, boardroom: boardroomFile, gallery: galleryFile }).map(async ([name, file]) => [name, await sized(file, [1100, 1600, 2200], 82)] as const)));
 /** The same rooms before the sun comes in; they are only seen for a moment, so they are smaller. */
 const shades = Object.fromEntries(await Promise.all(Object.entries({ reception: receptionShade, boardroom: boardroomShade, gallery: galleryShade }).map(async ([name, file]) => [name, await sized(file, [1200], 74)] as const)));
+const coast = await sized(coastFile, [1200, 2000], 86);
 const mark = await getImage({ src: markFile, width: 260, format: 'webp', quality: 90 });
 // The gallery photos are the originals, pixel for pixel (tools/make-gallery-photos.py), and are never shown larger than they can bear.
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.webp', { eager: true });
@@ -80,7 +84,10 @@ const values = [
   </section>
 
   <section class="ab-floor ab-values">
-    <div class="wrap">{values.map(([title, text]) => <article><h2>{title}</h2><p>{text}</p></article>)}</div>
+    <div class="wrap">
+      <div class="ab-coast" data-parts={coastParts.src} data-data={coastData.src}><img {...coast} sizes="(max-width: 600px) 1300px, (max-width: 1440px) 92vw, 1304px" alt="A model of a coast with a lighthouse, a bridge and a harbour" loading="lazy" /></div>
+      <div class="ab-trio">{values.map(([title, text]) => <article><h2>{title}</h2><p>{text}</p></article>)}</div>
+    </div>
   </section>
 
   <section class="ab-floor ab-team">
@@ -119,6 +126,6 @@ const values = [
     </div>
     <div class="ab-scene" data-play data-near={galleryNear.src} data-bare={galleryBare.src}><img {...scenes.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
   </section>
-  <noscript><style is:inline>.ab-arrow, .ab-portrait { opacity: 1 !important; } .ab-tube, .ab-umbrella { transform: none !important; } .ab-shade { display: none !important; } .ab-room:not([data-ready]) { overflow-x: auto; height: auto; opacity: 1; animation: none; } .ab-turn, .ab-wall, .ab-col { position: static; transform: none; margin: 0; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-controls { display: none; }</style></noscript>
+  <noscript><style is:inline>.ab-portrait { opacity: 1 !important; } .ab-shade { display: none !important; } .ab-room:not([data-ready]) { overflow-x: auto; height: auto; opacity: 1; animation: none; } .ab-turn, .ab-wall, .ab-col { position: static; transform: none; margin: 0; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-controls { display: none; }</style></noscript>
   <script>import '../scripts/about.ts';</script>
 </Page>

@@ -2,8 +2,8 @@
 // (tools/building), so the graphics chip can show the room from a slightly different spot: as the pointer moves or the page is
 // scrolled, the furniture shifts in front of the wall. The sun sweeps in on arrival, and its light sways on the wall as leaves do.
 // The plain pictures below stay in place for browsers without a graphics chip and for people who ask for less motion.
-const VERTEX = `#version 300 es
-in vec2 at; out vec2 uv; void main() { uv = vec2(at.x, 1.0 - at.y); gl_Position = vec4(at * 2.0 - 1.0, 0.0, 1.0); }`;
+import { easel, pace, type Easel } from './gl';
+
 const FRAGMENT = /* glsl */ `#version 300 es
 precision highp float; in vec2 uv; uniform sampler2D lit, shade, near, bare; uniform vec2 look, speck; uniform float sun, time; out vec4 colour;
 const int STEPS = 14;
@@ -35,12 +35,12 @@ void main() {
 }`;
 
 interface Part { el: HTMLElement; near: number }
-interface Room { box: HTMLElement; canvas: HTMLCanvasElement; gl: WebGL2RenderingContext; u: Record<string, WebGLUniformLocation | null>; parts: Part[]; inView: boolean; lost: boolean; since: number; x: number; y: number; drawn: string }
+interface Room extends Easel { box: HTMLElement; parts: Part[]; inView: boolean; lost: boolean; since: number; x: number; y: number; drawn: string }
 
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3);
 const REACH = 0.013; // how far the nearest things move to either side, as a share of the picture's width
 const pointer = { x: 0, y: 0 }, rooms: Room[] = [];
-let frame = 0, last = 0, clock = 0, level = 0, slow = 0; // level: 0 all of it, 1 a coarser picture, 2 the light stands still, 3 plain pictures
+let frame = 0, last = 0, clock = 0, level = 0; // level: 0 all of it, 1 a coarser picture, 2 the light stands still, 3 plain pictures
 
 /** Builds the canvas for one room out of the pictures that are already on the page. */
 async function build(box: HTMLElement) {
@@ -48,24 +48,12 @@ async function build(box: HTMLElement) {
   const [lit, shade] = box.querySelectorAll<HTMLImageElement>(':scope > img:first-child, :scope > .ab-shade'), near = new Image(), bare = new Image(); near.src = box.dataset.near!; bare.src = box.dataset.bare!;
   for (const img of [lit, shade]) img.loading = 'eager';
   await Promise.all([lit, shade, near, bare].map((img) => img.decode()));
-  const canvas = document.createElement('canvas'); canvas.className = 'ab-depth'; canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' }); if (!gl) return;
-  const program = gl.createProgram()!;
-  for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) { const s = gl.createShader(kind)!; gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(program, s); }
-  gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-  gl.useProgram(program); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-  const at = gl.getAttribLocation(program, 'at'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-  const u = Object.fromEntries(['lit', 'shade', 'near', 'bare', 'look', 'speck', 'sun', 'time'].map((n) => [n, gl.getUniformLocation(program, n)]));
-  [lit, shade, near, bare].forEach((img, i) => {
-    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    if (img === near) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); }
-    gl.uniform1i(u[['lit', 'shade', 'near', 'bare'][i]], i);
-  });
+  const made = easel('ab-depth', FRAGMENT, { lit, shade, near, bare }, ['look', 'speck', 'sun', 'time']); if (!made) return; const { canvas, gl } = made;
+  gl.activeTexture(gl.TEXTURE2); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); // `near` is also read coarsely
   gl.enable(gl.SCISSOR_TEST);
   const parts = [...box.querySelectorAll<HTMLElement>('[data-near]')].map((el) => ({ el, near: Number(el.dataset.near) }));
   // a room that is already lit waits until its sun is in, so the change from picture to canvas is never seen
-  const room: Room = { box, canvas, gl, u, parts, inView: true, lost: false, since: box.hasAttribute('data-seen') ? -1e9 : 0, x: 0, y: 0, drawn: '' };
+  const room: Room = { ...made, box, parts, inView: true, lost: false, since: box.hasAttribute('data-seen') ? -1e9 : 0, x: 0, y: 0, drawn: '' };
   if (room.since) await Promise.all(shade.getAnimations().map((a) => a.finished.catch(() => 0)));
   canvas.addEventListener('webglcontextlost', () => { room.lost = true; canvas.remove(); box.removeAttribute('data-deep'); });
   size(room); draw(room, performance.now()); shade.before(canvas); box.setAttribute('data-deep', ''); rooms.push(room);
@@ -82,7 +70,7 @@ function draw(room: Room, now: number) {
   if (key === room.drawn) return; room.drawn = key;
   gl.uniform2f(u.look, room.x, (room.y * w) / h); gl.uniform2f(u.speck, 1 / room.canvas.width, 1 / room.canvas.height); gl.uniform1f(u.sun, sun); gl.uniform1f(u.time, sun === 1 ? clock : 0);
   const k = room.canvas.width / w, left = Math.max(0, -box.getBoundingClientRect().left); gl.scissor(Math.floor(left * k), 0, Math.ceil(Math.min(innerWidth, w) * k) + 1, room.canvas.height); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  for (const { el, near } of room.parts) el.style.translate = `${(-room.x * near * w).toFixed(2)}px ${(-room.y * near * w).toFixed(2)}px`; // the sign and the three objects stand in the room too
+  for (const { el, near } of room.parts) el.style.translate = `${(-room.x * near * w).toFixed(2)}px ${(-room.y * near * w).toFixed(2)}px`; // the sign stands in the room too
 }
 function tick(now: number) {
   const gone = Math.max(0, Math.min((now - last) / 1000, 0.05)), k = 1 - Math.exp(-gone * 5), sways = level < 2 && document.documentElement.dataset.motion !== 'paused'; spare(now - last); last = now; if (sways) clock += gone;
@@ -96,12 +84,10 @@ function tick(now: number) {
   }
   frame = busy && !document.hidden ? requestAnimationFrame(tick) : 0;
 }
-/** A phone or laptop that cannot keep up is asked for less, step by step, so the page itself always scrolls smoothly. */
-function spare(took: number) {
-  if (took > 250 || document.hidden) return; slow = Math.max(0, slow + (took > 26 ? 1 : -0.5)); if (slow < 14) return;
-  slow = 0; level++; if (level === 1) rooms.forEach((r) => { size(r); r.drawn = ''; });
+const spare = pace((now) => {
+  level = now; if (level === 1) rooms.forEach((r) => { size(r); r.drawn = ''; });
   if (level === 3) for (const r of rooms.splice(0)) { r.canvas.remove(); r.box.removeAttribute('data-deep'); r.parts.forEach((p) => { p.el.style.translate = ''; }); r.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
-}
+});
 function wake() { if (!frame && rooms.some((r) => r.inView)) { last = performance.now(); frame = requestAnimationFrame(tick); } }
 
 export function openRooms() {

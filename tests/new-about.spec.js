@@ -91,9 +91,31 @@ test('the rooms have depth: they answer the pointer and the scroll', async ({ pa
   await page.mouse.move(5, 500); await expect.poll(async () => (await sign())[0]).toBeGreaterThan(0.4); await page.mouse.move(1275, 500); await expect.poll(async () => (await sign())[0]).toBeLessThan(-0.4);
 });
 
+test('vision, mission and commitment each have their own part of the coast', async ({ page, isMobile }) => {
+  const words = page.locator('.ab-trio article'), coast = page.locator('.ab-coast'), chosen = () => words.evaluateAll((all) => all.map((w) => w.hasAttribute('data-on')).indexOf(true));
+  await page.evaluate(() => { window.live = 0; new MutationObserver((all) => all.forEach((m) => { live += m.addedNodes.length; })).observe(document.querySelector('.ab-coast'), { childList: true }); });
+  if (isMobile) {
+    const seen = [];
+    for (const i of [0, 1, 2]) {
+      await words.nth(i).evaluate((w) => { const r = w.getBoundingClientRect(); scrollTo({ top: r.top + r.height / 2 + scrollY - document.querySelector('.ab-coast').offsetHeight - 62 - innerHeight * 0.2, behavior: 'instant' }); });
+      await expect.poll(chosen).toBe(i); const box = await coast.boundingBox(); expect(box.x).toBe(0); expect(box.width).toBe(page.viewportSize().width); if (i) expect(Math.abs(box.y - 62)).toBeLessThan(2); // it stays right under the menu
+      expect((await words.nth(i).locator('h2').boundingBox()).y).toBeGreaterThan(box.y + box.height); // and never covers the title that is being read
+      seen.push(parseFloat(await coast.locator('img').evaluate((img) => getComputedStyle(img).objectPosition)));
+    }
+    expect(seen[0]).toBeLessThan(15); expect(seen[1]).toBeGreaterThan(40); expect(seen[1]).toBeLessThan(65); expect(seen[2]).toBeGreaterThan(90);
+  } else {
+    await coast.evaluate((c) => scrollTo({ top: c.getBoundingClientRect().top + scrollY - 100, behavior: 'instant' })); const box = await coast.boundingBox();
+    for (const [i, at] of [[0, 0.187], [1, 0.54], [2, 0.79]]) { // the lighthouse, the mast and the blue sail each stand above their own words
+      const w = await words.nth(i).boundingBox(), x = box.x + box.width * at; expect(x).toBeGreaterThan(w.x); expect(x).toBeLessThan(w.x + w.width); expect(w.y).toBeGreaterThan(box.y + box.height - 1);
+      await words.nth(i).hover(); await expect.poll(chosen).toBe(i); await page.mouse.move(box.x + box.width / 2, box.y - 6); await expect.poll(chosen).toBe(-1); await page.mouse.move(x, box.y + box.height / 2, { steps: 2 }); await expect.poll(chosen).toBe(i);
+    }
+  }
+  await expect.poll(() => page.evaluate(() => window.live), { timeout: 12000 }).toBeGreaterThan(0); // and it came alive
+});
+
 test('the rooms are plain pictures for those who ask for less motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload({ waitUntil: 'networkidle' }); await page.waitForTimeout(1200);
-  await expect(page.locator('.ab-depth')).toHaveCount(0); await expect(page.locator('.ab-hero .ab-scene > img').first()).toBeVisible();
+  await page.locator('.ab-coast').scrollIntoViewIfNeeded(); await page.waitForTimeout(600); await expect(page.locator('.ab-depth, .ab-live')).toHaveCount(0); await expect(page.locator('.ab-hero .ab-scene > img').first()).toBeVisible();
 });
 
 test('every page speaks in the same sizes: titles, section titles, headings and text', async ({ page, isMobile }) => {
