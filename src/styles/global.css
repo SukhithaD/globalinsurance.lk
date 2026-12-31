@@ -319,9 +319,9 @@ button, .btn { user-select: none; }
 .closeup::backdrop { background: none; }
 .view { position: absolute; inset: 0; overflow: hidden; }
 .view, .panel-bar, .weather { touch-action: none; user-select: none; -webkit-user-select: none; }
-.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.world img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.world, .front, .world-storm { will-change: transform; }
+.closeup-picture { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.closeup-picture img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.closeup-picture, .front, .closeup-storm { will-change: transform; }
 /* The storm arrives behind a soft edge: the window slides in while the picture inside it stays still. */
 .front { position: absolute; inset: 0; overflow: hidden; visibility: hidden; mask: linear-gradient(to left, transparent, #000 var(--soft, 180px)); }
 .weather { position: absolute; left: calc((100% - var(--panel)) / 2); bottom: 32px; translate: -50% 0; display: grid; grid-template-columns: 1fr 1fr; width: max-content; padding: 5px; white-space: nowrap; border-radius: 14px; background: #fff; box-shadow: 0 16px 36px -16px rgb(9 31 88 / 0.45); transition: opacity 300ms ease; }
@@ -334,13 +334,13 @@ button, .btn { user-select: none; }
 .closeup[data-in] .panel { translate: 0 0; transition: translate 560ms var(--ease) 180ms; }
 .closeup:not([data-in]) .weather { opacity: 0; }
 .panel-bar { display: flex; gap: 10px; padding: 24px 32px 0; }
-.round { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #eef3fc; color: var(--navy); transition: background-color 180ms ease, color 180ms ease, scale 420ms var(--spring); }
-.round:active { scale: 0.88; transition-duration: 80ms; }
-.round[data-step='-1'] .icon { rotate: 180deg; }
-.round.close { margin-left: auto; }
+.closeup .round { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #eef3fc; color: var(--navy); transition: background-color 180ms ease, color 180ms ease, scale 420ms var(--spring); }
+.closeup .round:active { scale: 0.88; transition-duration: 80ms; }
+.closeup .round[data-step='-1'] .icon { rotate: 180deg; }
+.closeup .round.close { margin-left: auto; }
 .count { align-self: center; margin-left: 6px; font-size: 15px; color: var(--soft-ink); }
-.round.close span { position: absolute; width: 18px; height: 2px; border-radius: 2px; background: currentColor; rotate: 45deg; }
-.round.close span + span { rotate: -45deg; }
+.closeup .round.close span { position: absolute; width: 18px; height: 2px; border-radius: 2px; background: currentColor; rotate: 45deg; }
+.closeup .round.close span + span { rotate: -45deg; }
 .panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-items: center; padding: 20px 40px 48px; }
 .panel article { grid-area: 1 / 1; animation: arrive 520ms var(--ease) backwards; }
 @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
@@ -350,7 +350,7 @@ button, .btn { user-select: none; }
 .panel li { display: flex; gap: 12px; }
 .panel li .icon { flex: none; margin-top: 3px; color: var(--blue); }
 .panel strong { font-weight: 600; }
-@media (hover: hover) and (pointer: fine) { .round:hover { background: var(--blue); color: #fff; } }
+@media (hover: hover) and (pointer: fine) { .closeup .round:hover { background: var(--blue); color: #fff; } }
 @media (max-width: 860px) {
   .street > img { width: 250vw; min-width: 0; margin-left: -40vw; margin-top: -22vw; }
   .statement p { text-align: left; }

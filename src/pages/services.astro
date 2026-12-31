@@ -56,9 +56,9 @@ const line = route.map(([x, y], i) => {
   </section>
 
   <dialog class="closeup" aria-label="Service details">
-    <div class="view" aria-hidden="true"><div class="world">
-      <img class="world-calm" width={road.width} height={road.height} alt="" />
-      {storm && <div class="front"><img class="world-storm" data-srcset={storm.srcset} data-src={storm.src} width={storm.width} height={storm.height} alt="" /></div>}
+    <div class="view" aria-hidden="true"><div class="closeup-picture">
+      <img class="closeup-calm" width={road.width} height={road.height} alt="" />
+      {storm && <div class="front"><img class="closeup-storm" data-srcset={storm.srcset} data-src={storm.src} width={storm.width} height={storm.height} alt="" /></div>}
     </div></div>
     {storm && <div class="weather" role="group" aria-label="Show this place"><button type="button" data-weather="calm" aria-pressed="true">A normal day</button><button type="button" data-weather="storm" aria-pressed="false">When it happens</button></div>}
     <div class="panel">

@@ -4,7 +4,7 @@ import { services, type ServiceId } from '../lib/services';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const road = $<HTMLElement>('.road'), picture = $<HTMLImageElement>('.road-picture');
-const dialog = $<HTMLDialogElement>('.closeup'), world = $<HTMLElement>('.world'), calm = $<HTMLImageElement>('.world-calm'), storm = document.querySelector<HTMLImageElement>('.world-storm');
+const dialog = $<HTMLDialogElement>('.closeup'), world = $<HTMLElement>('.closeup-picture'), calm = $<HTMLImageElement>('.closeup-calm'), storm = document.querySelector<HTMLImageElement>('.closeup-storm');
 const still = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 860px)');
 const ids = services.map((s) => s.id);
 const clamp = (v: number, low: number, high: number) => Math.min(Math.max(v, low), high);

@@ -53,11 +53,17 @@ test('each message has its artwork: the model links to services, the globe spins
 test('the artwork never covers the headline or button, on any screen', async ({ page }) => {
   for (const reducedMotion of ['no-preference', 'reduce']) for (const [width, height] of [[1920, 1080], [1366, 768], [1024, 768], [861, 700], [820, 1180], [360, 640], [844, 390]]) {
     await page.emulateMedia({ reducedMotion }); await page.setViewportSize({ width, height });
-    const clear = () => page.evaluate(() => {
-      const art = document.querySelector('.model').getBoundingClientRect();
-      return [...document.querySelectorAll('.hero-title[data-active="true"] .line, .hero-copy .btn')].every((el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(); return t.right <= art.left + 20 || t.bottom <= art.top || t.top >= art.bottom; });
-    });
-    await expect.poll(clear, { message: `${width}x${height} ${reducedMotion}` }).toBe(true);
+    for (const message of [1, 2]) {
+      await page.getByRole('button', { name: `Show message ${message}` }).click();
+      const clear = () => page.evaluate((message) => {
+        // the model's own picture for the first message; the whole stage of the globe and its logos for the second
+        const art = document.querySelector(message === 1 ? '.model' : '.scene.world').getBoundingClientRect();
+        const apart = [...document.querySelectorAll('.hero-title[data-active="true"] .line, .hero-copy .btn')].every((el) => { const r = document.createRange(); r.selectNodeContents(el); const t = r.getBoundingClientRect(); return t.right <= art.left + 20 || t.bottom <= art.top || t.top >= art.bottom; });
+        const whole = [...document.querySelectorAll('.scene .logo-card')].every((c) => { const o = c.getBoundingClientRect(), i = c.firstElementChild.getBoundingClientRect(); return i.left > o.left && i.right < o.right && i.top > o.top && i.bottom < o.bottom; });
+        return apart && whole;
+      }, message);
+      await expect.poll(clear, { message: `message ${message}, ${width}x${height} ${reducedMotion}` }).toBe(true);
+    }
   }
 });
 

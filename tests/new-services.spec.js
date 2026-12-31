@@ -27,7 +27,7 @@ test('the place that was chosen is what the close-up shows', async ({ page }) =>
     await page.goto('about:blank'); await page.goto(`/services.html#${id}`);
     await expect(page.locator(`#${id}`)).toBeVisible(); await settled(page);
     const seen = await page.evaluate(async (id) => {
-      const area = document.querySelector(`.place-area[data-open="${id}"]`).style, w = document.querySelector('.world').getBoundingClientRect(), panel = document.querySelector('.panel').getBoundingClientRect();
+      const area = document.querySelector(`.place-area[data-open="${id}"]`).style, w = document.querySelector('.closeup-picture').getBoundingClientRect(), panel = document.querySelector('.panel').getBoundingClientRect();
       const box = (k, size, start) => start + parseFloat(area[k]) / 100 * size;
       const l = box('left', w.width, w.left), t = box('top', w.height, w.top), r = l + parseFloat(area.width) / 100 * w.width, b = t + parseFloat(area.height) / 100 * w.height;
       const side = panel.left > 10; const right = side ? panel.left : innerWidth, bottom = side ? innerHeight : panel.top;
@@ -50,10 +50,10 @@ test('next, previous, arrow keys, Escape and the back button', async ({ page }) 
 
 test('the storm switch, once its picture is there', async ({ page }) => {
   await page.locator('.stop[data-open="motor"]').evaluate((el) => el.click()); await settled(page);
-  const storm = page.locator('.world-storm'); test.skip(!(await storm.count()), 'no storm picture yet');
+  const storm = page.locator('.closeup-storm'); test.skip(!(await storm.count()), 'no storm picture yet');
   await page.getByRole('button', { name: 'When it happens' }).click(); await settled(page);
   // the storm covers everything that is on screen, and lies exactly over the calm picture
-  expect(await page.evaluate(() => { const f = document.querySelector('.front').getBoundingClientRect(), s = document.querySelector('.world-storm').getBoundingClientRect(), c = document.querySelector('.world-calm').getBoundingClientRect(), p = document.querySelector('.panel').getBoundingClientRect(); return f.right >= (p.left > 10 ? p.left : Math.min(innerWidth, c.right)) - 1 && Math.abs(s.left - c.left) < 0.6 && Math.abs(s.top - c.top) < 0.6; })).toBe(true);
+  expect(await page.evaluate(() => { const f = document.querySelector('.front').getBoundingClientRect(), s = document.querySelector('.closeup-storm').getBoundingClientRect(), c = document.querySelector('.closeup-calm').getBoundingClientRect(), p = document.querySelector('.panel').getBoundingClientRect(); return f.right >= (p.left > 10 ? p.left : Math.min(innerWidth, c.right)) - 1 && Math.abs(s.left - c.left) < 0.6 && Math.abs(s.top - c.top) < 0.6; })).toBe(true);
   await expect.poll(() => storm.evaluate((el) => el.naturalWidth)).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'Next service' }).click(); await expect(page.locator('.front')).toBeHidden();
   await expect(page.getByRole('button', { name: 'A normal day' })).toHaveAttribute('aria-pressed', 'true');
