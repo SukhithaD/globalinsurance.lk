@@ -56,7 +56,7 @@ export function createGenie(canvas: HTMLCanvasElement, photos: HTMLImageElement[
     const scale = Math.min(devicePixelRatio, 2), wide = Math.round(s.room[0] * scale), high = Math.round(s.room[1] * scale);
     if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high; }
     gl!.viewport(0, 0, wide, high); gl!.clearColor(0, 0, 0, 0); gl!.clear(gl!.COLOR_BUFFER_BIT);
-    if (s.pull <= 0) return;
+    if (s.pull < 0) return;
     gl!.uniform2f(u.card, ...s.card); gl!.uniform2f(u.room, ...s.room); gl!.uniform2f(u.point, ...s.point); gl!.uniform1f(u.middle, s.middle); gl!.uniform1f(u.corner, s.corner);
     // the photo in front goes first and lies on top; the others follow it
     s.angles.map((angle, i) => ({ angle, i, away: Math.abs(angle) / 1.25 })).filter((p) => p.away < 1.05 && sheets[p.i]).sort((a, b) => b.away - a.away).forEach(({ angle, i, away }) => {

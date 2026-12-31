@@ -72,7 +72,7 @@ room.addEventListener('focusout', () => { keyed = false; });
    back into it, and scrolling up pours them out again. The page scrolls as always: only the photos follow it. */
 const open = $<HTMLElement>('.ab-open'), canvas = $<HTMLCanvasElement>('.ab-genie'), controls = $<HTMLElement>('.ab-controls'), images = photos.map((p) => p.querySelector('img')!);
 const genie = still.matches ? null : createGenie(canvas, images);
-let pull = 0, arriving: { start: number } | null = null, able = false, place0 = { top: 0, room: [1, 1] as [number, number], card: [1, 1] as [number, number], middle: 0, corner: 16, end: 1 };
+let pull = 0, cover = 0, arriving: { start: number } | null = null, able = false, place0 = { top: 0, room: [1, 1] as [number, number], card: [1, 1] as [number, number], middle: 0, corner: 16, end: 1 };
 function measure() {
   const o = open.getBoundingClientRect(), r = room.getBoundingClientRect(), c = controls.getBoundingClientRect(), card: [number, number] = [photos[0].offsetWidth, photos[0].offsetHeight], top = r.top - o.top - card[1] * 0.25;
   place0 = { top, room: [r.width, c.top - o.top - top + 8], card, middle: r.top - o.top + r.height / 2 - top, corner: parseFloat(getComputedStyle(photos[0]).borderRadius), end: c.top + scrollY - 150 };
@@ -81,12 +81,14 @@ function measure() {
 const angles = () => photos.map((_, i) => { const a = (((turn - i) * (360 / count)) % 360 + 540) % 360 - 180; return (a * Math.PI) / 180; });
 const scrolled = () => (viewer.open || keyed ? 0 : clamp((scrollY - 24) / (place0.end - 24), 0, 1));
 function pour(gone: number) {
-  if (!genie || !able || genie.lost) { if (genie?.lost && room.hasAttribute('data-poured')) { room.removeAttribute('data-poured'); canvas.style.display = 'none'; } return; }
+  if (!genie || !able || genie.lost) { if (genie?.lost && canvas.style.display !== 'none') { room.removeAttribute('data-poured'); canvas.style.display = 'none'; } return; }
   const was = pull;
   if (arriving) { const p = clamp((performance.now() - arriving.start) / 1700, 0, 1); pull = 1 - (p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2); if (p === 1) arriving = null; if (scrollY > 60) arriving = null; }
   else { pull += (scrolled() - pull) * (1 - Math.exp(-gone * 11)); if (Math.abs(scrolled() - pull) < 0.0015) pull = scrolled(); }
-  if (!pull && !was) return;
-  genie.draw({ ...place0, point: [place0.room[0] / 2, place0.room[1]], angles: angles(), pull });
+  if (!pull && !was && !cover) return;
+  // once flat, the drawing stays on top for a moment, until the browser has surely painted the photos beneath it
+  if (pull) cover = 0; else if (was) cover = performance.now() + 450; const clear = !pull && performance.now() > cover; if (clear) cover = 0;
+  genie.draw({ ...place0, point: [place0.room[0] / 2, place0.room[1]], angles: angles(), pull: clear ? -1 : pull });
   room.toggleAttribute('data-poured', pull > 0); if (pull > 0) give(null);
 }
 async function begin() {
