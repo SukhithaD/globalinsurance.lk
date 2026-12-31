@@ -13,10 +13,18 @@ const oldPages = {
   name: 'old-pages',
   hooks: {
     'astro:server:setup': ({ server }) => {
+      // Astro's dev server refuses, to real browsers, any address that matches a file in this folder, and the live
+      // site's pages are still here. So ask for a rebuilt page by its route, and mark an original page as wanted.
+      server.httpServer?.prependListener('request', (req) => {
+        const [, page, rest = ''] = req.url.match(/^\/(services|aboutus|contact|index)\.html(\?.*)?$/) ?? [];
+        if (!page) return;
+        if (page === 'index') req.url = `/${rest}`;
+        else req.url = fs.existsSync(`src/pages/${page}.astro`) ? `/${page}${rest}` : `/${page}.html?original`;
+      });
       server.middlewares.use((req, res, next) => {
         const url = new URL(req.url, 'http://localhost');
         const name = decodeURIComponent(url.pathname).slice(1);
-        const isOld = !url.search && !name.includes('..') && oldFiles().some((f) => name === f || name.startsWith(`${f}/`));
+        const isOld = (!url.search || url.search === '?original') && !name.includes('..') && oldFiles().some((f) => name === f || name.startsWith(`${f}/`));
         const file = path.resolve(name);
         if (!isOld || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next();
         res.setHeader('Content-Type', TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream');
