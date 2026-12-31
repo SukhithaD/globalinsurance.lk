@@ -7,7 +7,7 @@ const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
 document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
 
 const strip = document.querySelector('.partners');
-if (strip) new IntersectionObserver(([e]) => strip.toggleAttribute('data-offscreen', !e.isIntersecting)).observe(strip);
+if (strip) new IntersectionObserver((all) => strip.toggleAttribute('data-offscreen', !all.at(-1)!.isIntersecting)).observe(strip);
 if (strip && matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // The logo strip stands still here and is scrolled by hand, so the keyboard must reach it.
   const track = strip.querySelector('.animate-marquee')?.parentElement;

@@ -61,9 +61,9 @@ button, .btn { user-select: none; }
 .nav-item:has([aria-current]) .nav-more { color: var(--blue); }
 .icon-chevron { transition: transform 220ms var(--ease); }
 [aria-expanded='true'] > .icon-chevron { transform: rotate(180deg); }
-.services-menu { position: absolute; top: calc(100% + 16px); right: -120px; width: 580px; padding: 12px; border-radius: 20px; background: #fff; box-shadow: 0 28px 56px -24px rgb(9 31 88 / 0.32); opacity: 0; visibility: hidden; clip-path: inset(0 0 40% 0 round 20px); transition: opacity 160ms ease, clip-path 220ms var(--ease), visibility 220ms; }
+.services-menu { position: absolute; top: calc(100% + 16px); right: -120px; width: 580px; padding: 12px; border-radius: 20px; background: #fff; box-shadow: 0 28px 56px -24px rgb(9 31 88 / 0.32); opacity: 0; visibility: hidden; transform-origin: var(--ox, 50%) var(--oy, 0px); scale: 0.3; will-change: scale, opacity; transition: opacity 170ms ease, scale 240ms cubic-bezier(0.5, 0, 0.75, 0.3), visibility 240ms; }
 .services-menu::before { content: ''; position: absolute; inset: -20px 0 auto; height: 20px; }
-.services-menu[data-open='true'] { opacity: 1; visibility: visible; clip-path: inset(-20px -60px -70px -60px round 20px); transition: opacity 200ms ease, clip-path 460ms var(--ease), visibility 0s; }
+.services-menu[data-open='true'] { opacity: 1; visibility: visible; scale: 1; transition: opacity 160ms ease, scale 460ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
 .services-menu a { display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.35; color: var(--ink); transition: background-color 180ms ease, color 180ms ease; }
 .services-menu .icon-art { flex: none; width: 38px; height: 38px; color: var(--navy); }
 @media (min-width: 861px) {
@@ -242,17 +242,19 @@ button, .btn { user-select: none; }
   .menu-btn span + span { transform: translateY(4px); }
   .menu-btn[aria-expanded='true'] span { transform: rotate(45deg); }
   .menu-btn[aria-expanded='true'] span + span { transform: rotate(-45deg); }
-  .nav, .services-menu { display: grid; grid-template-rows: 0fr; width: 100%; visibility: hidden; transition: grid-template-rows 320ms var(--ease), visibility 320ms; }
-  .nav { position: absolute; top: 100%; left: 0; background: #fff; box-shadow: 0 24px 30px -18px rgb(9 31 88 / 0.25); }
+  .nav, .services-menu { display: grid; width: 100%; visibility: hidden; }
+  .services-menu { grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease), visibility 320ms; }
+  .nav { position: absolute; top: 100%; left: 0; background: #fff; box-shadow: 0 24px 30px -18px rgb(9 31 88 / 0.25); clip-path: circle(0px at var(--ox, 92%) var(--oy, -40px)); transition: clip-path 300ms cubic-bezier(0.4, 0, 0.7, 0.4), visibility 300ms; }
   .nav-inner, .services-menu-inner { min-height: 0; overflow: hidden; }
-  [data-menu='true'] .nav, .services-menu[data-open='true'] { grid-template-rows: 1fr; visibility: visible; }
+  [data-menu='true'] .nav { visibility: visible; clip-path: circle(calc(100vw + 100svh) at var(--ox, 92%) var(--oy, -40px)); transition: clip-path 760ms cubic-bezier(0.6, 0, 0.3, 1), visibility 0s; }
+  .services-menu[data-open='true'] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 320ms var(--ease), visibility 0s; }
   .nav-row { flex-direction: column; align-items: stretch; margin: 0; padding: 6px var(--side) 16px; max-height: calc(100svh - 100px); overflow-y: auto; }
   .nav-link { width: 100%; padding: 12px 0; font-size: 17px; }
   .nav-item { flex-wrap: wrap; }
   .nav-item .nav-link { flex: 1; width: auto; }
   .nav-more { width: 48px; height: 48px; margin: 0 -14px 0 0; }
   .nav-row::before { display: none; }
-  .services-menu { position: static; padding: 0; background: none; box-shadow: none; opacity: 1; transform: none; }
+  .services-menu { position: static; padding: 0; background: none; box-shadow: none; opacity: 1; transform: none; scale: 1; }
   .services-menu::before { display: none; }
   .services-menu a { padding: 11px 0; }
 
@@ -280,6 +282,8 @@ button, .btn { user-select: none; }
   .line, [data-reveal], .model img { transform: none !important; }
   .town { --mx: 0 !important; --my: 0 !important; }
   .drift-row { animation: none; }
+  .services-menu { scale: 1; }
+  .nav { transition: none !important; }
   .btn, .round, .tile, .icon-art, .btn .icon, .btn::before, .tile .surface::before { transition-duration: 1ms !important; }
   [data-press] { scale: none !important; }
   .pause { display: none; }

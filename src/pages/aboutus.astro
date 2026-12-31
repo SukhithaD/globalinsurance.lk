@@ -1,0 +1,116 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import Page from '../layouts/Page.astro';
+import { Icon } from '../components/Icon';
+import { PauseMotion } from '../components/PauseMotion';
+import { contact } from '../lib/services';
+import chairmanFile from '../../Assets/chairman_bg.jpg';
+import lalithFile from '../../Assets/director_lalith.jpg';
+import pavithraFile from '../../Assets/director_pavithra.jpg';
+import wasanthaFile from '../../Assets/ceo_bg.png';
+import '../styles/about.css';
+
+const sized = async (src: ImageMetadata, widths: number[], quality = 82) => {
+  const files = await Promise.all(widths.map((width) => getImage({ src, width, format: 'webp', quality })));
+  return { src: files.at(-1)!.src, srcset: files.map((f, i) => `${f.src} ${widths[i]}w`).join(', '), width: src.width, height: src.height };
+};
+const chairman = await sized(chairmanFile, [640, 960, 1280]);
+const leaders = await Promise.all([
+  ['Mr. Lalith Dharmasinghe', 'Director', lalithFile, '50% 30%'], ['Mrs. Pavithra Colombage', 'Director', pavithraFile, '50% 40%'], ['Dr. Wasantha Warnasuriya', 'Chief Executive Officer', wasanthaFile, '50% 20%'],
+].map(async ([name, role, file, at]) => ({ name, role, at, photo: await sized(file as ImageMetadata, [480, 800, 1100]) } as { name: string; role: string; at: string; photo: Awaited<ReturnType<typeof sized>> })));
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*.webp', { eager: true });
+const photos = await Promise.all(([
+  ['runway', 'An island airport and its runway seen from the air'], ['turbines', 'Two large blue machines on a transporter'], ['breakwater', 'A stone breakwater reaching into the sea'], ['tunnel', 'People in hard hats inspecting a tunnel'],
+  ['machine-room', 'A crew working on large orange machinery'], ['harbour', 'An island harbour and town seen from the air'], ['foundations', 'Steelwork being placed deep in a building site'], ['tower', 'A tall building under construction'],
+  ['site-visit', 'Seven people on a site visit, wearing hard hats'], ['restaurant', 'An underwater dining room'], ['cutting', 'Metal being cut in a workshop'], ['bridge', 'An elevated road under construction, held up by scaffolding'],
+] as const).map(async ([name, alt]) => {
+  const file = files[`../assets/projects/${name}.webp`].default;
+  return { name, alt, ratio: file.width / file.height, small: await sized(file, [420, 600, 960], 74), large: (await getImage({ src: file, width: Math.min(file.width, 1280), format: 'webp', quality: 84 })).src };
+}));
+const inView = [0, 1, 11];
+const values = [
+  ['Our Vision', 'To earn our customers’ enthusiasm through continuous improvement driven by the integrity, teamwork, dedication and innovation of GIBS people.'],
+  ['Our Mission', 'To provide entrepreneurs and enthusiasts with the insurance products and knowledge that fulfill their wants and needs at the right price.'],
+  ['Our Commitment', 'Our friendly, knowledgeable and professional staff will help inspire, educate and problem-solve for our customers. We are there to safeguard your interest.'],
+];
+---
+<Page current="About Us" title="About Us | GIBS (Pvt) Ltd." description="Global Insurance Brokers & Services (Pvt) Ltd was incorporated on 10th July 2007. Meet the team, our values and the projects behind 20 years as an unbiased insurance broker.">
+  <section class="ab-open">
+    <h1 class="ab-rise" aria-label="Your Trusted Partner in Protection">{'Your Trusted Partner in Protection'.split(' ').map((word, i) => <Fragment><span class="ab-clip" aria-hidden="true"><span style={`--i:${i}`}>{word}</span></span>{' '}</Fragment>)}</h1>
+    <p>Learn more about our journey, our values, and the team dedicated to safeguarding your interests.</p>
+    <div class="ab-room" role="group" aria-roledescription="carousel" aria-labelledby="gallery">
+      <div class="ab-turn"><div class="ab-wall">
+        {photos.map((p, i) => <a class="ab-photo" href={p.large} data-photo={i} draggable="false" style={`--i:${i};--r:${p.ratio.toFixed(4)}`}><img {...p.small} sizes="(max-width: 860px) 50vw, 36vw" alt={p.alt} draggable="false" loading={inView.includes(i) ? 'eager' : 'lazy'} fetchpriority={inView.includes(i) ? 'high' : 'low'} decoding="async" /></a>)}
+      </div></div>
+    </div>
+    <canvas class="ab-genie" aria-hidden="true"></canvas>
+    <div class="ab-controls">
+      <button type="button" class="round" data-press data-turn="-1" aria-label="Turn to the previous photo"><Icon name="arrow" size={20} /></button>
+      <h2 id="gallery">Gallery</h2>
+      <button type="button" class="round" data-press data-turn="1" aria-label="Turn to the next photo"><Icon name="arrow" size={20} /></button>
+      <PauseMotion client:idle />
+    </div>
+  </section>
+
+  <section class="ab-about wrap">
+    <div class="ab-row">
+      <div>
+        <h2 data-reveal>About GIBS</h2>
+        <p class="ab-years" data-reveal>20 years of excellence<br /><span class="sr-only">2007 to 2027</span><span aria-hidden="true">2007 – 20<i class="ab-reel" style="--n:2"><b>{[0, 1, 2].map((n) => <u>{n}</u>)}</b></i><i class="ab-reel" style="--n:20"><b>{Array.from({ length: 21 }, (_, n) => <u>{(n + 7) % 10}</u>)}</b></i></span></p>
+      </div>
+      <div class="ab-text">
+        <p data-reveal>Global Insurance Brokers &amp; Services (Pvt) Ltd was incorporated as a limited liability company on <strong>10th July 2007</strong>. As an unbiased and leading insurance broker, we provide the best terms from registered insurance companies, guaranteeing you the best rate and coverage. Our team consists of experienced, efficient, and reliable insurance professionals who have been serving the industry for <strong>over 20 years</strong>.</p>
+        <p data-reveal>Our knowledge and expertise differentiate our services and provide clients with solutions to meet their key insurance challenges. <strong>With us, you are never alone!</strong></p>
+        <a class="btn" data-press data-reveal href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
+      </div>
+    </div>
+    <div class="ab-row ab-credentials">
+      <i class="ab-rule" data-reveal></i>
+      <h3 data-reveal>Our Credentials</h3>
+      <ul>{['Insurance Regulatory Commission of Sri Lanka', 'Sri Lanka Insurance Brokers Association', 'National Chamber of Commerce of Sri Lanka'].map((name) => <li data-reveal>{name}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="ab-values">
+    <div class="wrap">{values.map(([title, text], i) => <div class="ab-row">{i > 0 && <i class="ab-rule" data-reveal></i>}<h3 data-reveal>{title}</h3><p data-reveal>{text}</p></div>)}</div>
+  </section>
+
+  <section class="ab-team wrap">
+    <h2 data-reveal>Meet the Team</h2>
+    <p data-reveal>Our leadership is composed of dedicated, experienced professionals.</p>
+    <article class="ab-chairman">
+      <img {...chairman} sizes="(max-width: 860px) 92vw, 500px" alt="Mr. Nalin Dharmasinghe" loading="lazy" />
+      <div class="ab-text">
+        <h3 data-reveal>Mr. Nalin Dharmasinghe</h3>
+        <p class="ab-role" data-reveal>Chairman / Managing Director</p>
+        <p data-reveal>Mr. Nalin Dharmasinghe counts <strong>over 32 years of experience</strong> in the field of insurance and has held many senior positions in the industry. He has held positions in the Sri Lanka Insurance Brokers Association (SLIBA) and was the <strong>President of the association from 2019 – 2021</strong>.</p>
+        <p data-reveal>He is a <strong>Fellow Member of the Chartered Institute of Marketing</strong>, London, United Kingdom and has obtained his MBA from the Australian Institute of Business Studies. Furthermore, he earned his Bsc Degree from the University of Colombo, Sri Lanka in Double Mathematics.</p>
+        <p data-reveal>Having held senior positions in several leading insurance companies in Sri Lanka in the past has helped him to gain an excellent in depth knowledge of the behaviour of the insurance companies and the underwriters. Also, he is maintaining a <strong>strong business relationship with overseas re-insurers</strong> which assists him to negotiate at the time of arranging re-insurance facilities.</p>
+      </div>
+    </article>
+    <ul class="ab-leaders">{leaders.map((l) => <li data-reveal><img {...l.photo} sizes="(max-width: 860px) 40vw, 380px" style={`object-position:${l.at}`} alt={l.name} loading="lazy" /><h3>{l.name}</h3><p class="ab-role">{l.role}</p></li>)}</ul>
+  </section>
+
+  <dialog class="ab-viewer" aria-label="Gallery photo">
+    <div class="ab-shade"></div>
+    <div class="ab-frame"><img alt="" draggable="false" /></div>
+    <div class="ab-bar">
+      <button type="button" class="round" data-press data-by="-1" aria-label="Previous photo"><Icon name="arrow" size={20} /></button>
+      <span class="ab-count" aria-live="polite"></span>
+      <button type="button" class="round" data-press data-by="1" aria-label="Next photo"><Icon name="arrow" size={20} /></button>
+    </div>
+    <button type="button" class="round ab-close" data-press data-close aria-label="Close"><Icon name="close" size={20} /></button>
+  </dialog>
+
+  <section class="trust">
+    <h2>Trusted by corporates<br /> and individuals</h2>
+    <div class="trust-links">
+      <a data-press href={contact.tel}><span class="disc"><Icon name="phone" size={22} /></span><span><small>Phone Number</small>{contact.phone}</span></a>
+      <a data-press href={`mailto:${contact.email}`}><span class="disc"><Icon name="mail" size={22} /></span><span><small>Email Address</small>{contact.email}</span></a>
+    </div>
+  </section>
+  <noscript><style is:inline>.ab-room { overflow-x: auto; } .ab-turn, .ab-wall { transform: none !important; animation: none !important; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-photo { opacity: 1; position: static; flex: none; transform: none; } .ab-controls .round, .ab-controls .pause { display: none; }</style></noscript>
+  <script>import '../scripts/about.ts';</script>
+</Page>

@@ -135,7 +135,7 @@ export async function createGlobe(stage: HTMLElement, canvas: HTMLCanvasElement,
   stage.addEventListener('pointerup', release, on); stage.addEventListener('pointercancel', release, on);
 
   const ro = new ResizeObserver(() => { measure(); draw(); }); ro.observe(stage);
-  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }); io.observe(stage);
+  const io = new IntersectionObserver((all) => { visible = all.at(-1)!.isIntersecting; wake(); }); io.observe(stage);
   addEventListener('motion-toggle', wake, on); still.addEventListener('change', wake, on);
   measure();
   return {
