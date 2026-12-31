@@ -1,48 +1,25 @@
 ---
-import '../styles/global.css';
+import Page from '../layouts/Page.astro';
+import { art } from '../lib/art';
 import { getImage } from 'astro:assets';
-import Header from '../components/Header';
 import Hero from '../components/Hero';
 import Services from '../components/Services';
 import { Partners } from '../components/Partners';
 import { PauseMotion } from '../components/PauseMotion';
 import { Icon } from '../components/Icon';
 import { contact } from '../lib/services';
-import logoFile from '../../Assets/logo-header.webp';
 import modelFile from '../assets/model.png';
-import footerLogo from '../../Assets/logo.jpg';
-import font400 from '../../Assets/fonts/poppins-v23-latin-regular.woff2?url';
-import font600 from '../../Assets/fonts/poppins-v23-latin-600.woff2?url';
 
 const files = import.meta.glob<string>('../assets/partners/*.webp', { eager: true, query: '?url', import: 'default' });
-const partFiles = import.meta.glob<string>('../../Assets/icons/parts/*.webp', { eager: true, query: '?url', import: 'default' });
-const iconParts = Object.fromEntries(Object.entries(partFiles).map(([path, url]) => [path.split('/').pop()!.replace('.webp', ''), url]));
 const partners = [
   ['Allianz', 'allianz-logo.png'], ['Amana Takaful Insurance', 'Amana-Takaful-logo.jpeg'], ['Ceylinco Life', 'Ceylinco.png'], ['Fairfirst Insurance', 'FairFirst.jpeg'], ['HNB Assurance', 'HNB.jpg'], ['LOLC General Insurance', 'LOLC.jpg'], ['MBSL Insurance', 'MBSL_Logo.png'], ['Orient Insurance', 'Orient_Logo.jpeg'], ['AIA', 'AIA.jpg'],
   ['Ceylinco VIP On the Spot', 'Ceylinco_VIP.jpg'], ['HNB General Insurance', 'HNB_General_Insurance.png'], ["People's Insurance", 'peoplesinsurance_logo.jpeg'], ['Softlogic Life', 'Softlogic_Life_logo.png'], ['Sanasa General Insurance', 'Sanasa_General.png'], ['Union Assurance', 'Union_Assurance_logo.png'], ['Sri Lanka Insurance', 'Sri_Lanka_Insurance_new_logo.jpg'], ['Sanasa Life Insurance', 'Sanasa-Life-Insurance-Logo.jpeg'],
 ];
 const logos = partners.map(([name, file]) => ({ name, src: files[`../assets/partners/${file.replace(/\.\w+$/, '')}.webp`] }));
-const logo = await getImage({ src: logoFile, width: 480, format: 'webp' });
 const [large, middle, small] = await Promise.all([1500, 1200, 900].map((width) => getImage({ src: modelFile, width, format: 'webp', quality: 80 })));
 const model = { src: large.src, srcset: `${small.src} 900w, ${middle.src} 1200w, ${large.src} 1500w`, width: modelFile.width, height: modelFile.height };
-const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GIBS | Global Insurance Brokers &amp; Services (Pvt) Ltd.</title>
-    <meta name="description" content="As an unbiased and leading insurance broker, we provide the best terms from the insurance companies registered with the regulator." />
-    <meta name="theme-color" content="#f5f8fc" />
-    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={font600} as="font" type="font/woff2" crossorigin />
-    <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }</style></noscript>
-  </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <Header client:load logo={{ src: logo.src, width: logo.attributes.width, height: logo.attributes.height }} />
-    <main id="main">
+<Page current="Home" title="GIBS | Global Insurance Brokers & Services (Pvt) Ltd." description="As an unbiased and leading insurance broker, we provide the best terms from the insurance companies registered with the regulator.">
       <Hero client:load model={model} logos={logos} />
 
       <section class="trust">
@@ -59,7 +36,7 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
           <h2 data-reveal>Tailored solutions for<br /> every insurance need.</h2></div>
           <p class="lede" data-reveal>As an unbiased and leading insurance broker, we provide the best terms from the insurance companies registered with the regulator, which guarantees you the best rate and coverage.</p>
         </div>
-        <Services art={iconParts} />
+        <Services art={art} />
       </section>
 
       <section class="partners">
@@ -67,20 +44,4 @@ const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
         <Partners logos={logos} />
         <PauseMotion client:visible />
       </section>
-
-    </main>
-
-    <footer class="footer">
-      <div class="footer-grid wrap">
-        <div><img src={mark.src} width="120" height={Math.round(120 * footerLogo.height / footerLogo.width)} alt="GIBS" loading="lazy" /><p>Trusted Insurance Brokers for Corporates &amp; Individuals</p></div>
-        <div><h2>Quick Links</h2><ul><li><a href="./">Home</a></li><li><a href="services.html">Services</a></li><li><a href="aboutus.html">About Us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-        <div><h2>Contact</h2><ul>
-          <li><a href={contact.tel}><Icon name="phone" size={18} />{contact.phone}</a></li>
-          <li><a href={`mailto:${contact.email}`}><Icon name="mail" size={18} />{contact.email}</a></li>
-          <li><a href={contact.map} target="_blank" rel="noopener" aria-label={`${contact.address.join(' ')} (opens Google Maps)`}><Icon name="pin" size={18} /><span>{contact.address[0]}<br />{contact.address[1]}</span></a></li></ul></div>
-      </div>
-      <p class="legal wrap">© 2027 GIBS Insurance. All rights reserved.</p>
-    </footer>
-    <script>import '../scripts/motion.ts';</script>
-  </body>
-</html>
+</Page>

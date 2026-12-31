@@ -1,0 +1,49 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Header from '../components/Header';
+import { Icon } from '../components/Icon';
+import { contact } from '../lib/services';
+import { art } from '../lib/art';
+import logoFile from '../../Assets/logo-header.webp';
+import footerLogo from '../../Assets/logo.jpg';
+import font400 from '../../Assets/fonts/poppins-v23-latin-regular.woff2?url';
+import font600 from '../../Assets/fonts/poppins-v23-latin-600.woff2?url';
+
+interface Props { title: string; description: string; current: 'Home' | 'Services' | 'About Us' | 'Contact Us' }
+const { title, description, current } = Astro.props;
+const logo = await getImage({ src: logoFile, width: 480, format: 'webp' });
+const mark = await getImage({ src: footerLogo, width: 280, format: 'webp' });
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href={mark.src} type="image/webp" />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font600} as="font" type="font/woff2" crossorigin />
+    <noscript><style>[data-reveal] { opacity: 1 !important; transform: none !important; }</style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header client:load current={current} art={art} logo={{ src: logo.src, width: logo.attributes.width, height: logo.attributes.height }} />
+    <main id="main"><slot /></main>
+
+    <footer class="footer">
+      <div class="footer-grid wrap">
+        <div><img src={mark.src} width="120" height={Math.round(120 * footerLogo.height / footerLogo.width)} alt="GIBS" loading="lazy" /><p>Trusted Insurance Brokers for Corporates &amp; Individuals</p></div>
+        <div><h2>Quick Links</h2><ul><li><a href="./">Home</a></li><li><a href="services.html">Services</a></li><li><a href="aboutus.html">About Us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+        <div><h2>Contact</h2><ul>
+          <li><a href={contact.tel}><Icon name="phone" size={18} />{contact.phone}</a></li>
+          <li><a href={`mailto:${contact.email}`}><Icon name="mail" size={18} />{contact.email}</a></li>
+          <li><a href={contact.map} target="_blank" rel="noopener" aria-label={`${contact.address.join(' ')} (opens Google Maps)`}><Icon name="pin" size={18} /><span>{contact.address[0]}<br />{contact.address[1]}</span></a></li></ul></div>
+      </div>
+      <p class="legal wrap">© 2027 GIBS Insurance. All rights reserved.</p>
+    </footer>
+    <script>import '../scripts/motion.ts';</script>
+  </body>
+</html>

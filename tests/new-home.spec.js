@@ -24,7 +24,7 @@ test('each service tile links to the Services page and its icon plays once, then
     await expect(tile).toHaveAttribute('href', /^services\.html#/);
     await tile.scrollIntoViewIfNeeded();
     await expect(tile).not.toHaveAttribute('data-play', { timeout: 4000 });
-    await tile.dispatchEvent('pointerenter');
+    await tile.dispatchEvent('pointerover');
     await expect(tile).toHaveAttribute('data-play', '');
     await expect(tile).not.toHaveAttribute('data-play', { timeout: 4000 });
   }

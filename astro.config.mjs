@@ -6,7 +6,7 @@ import path from 'node:path';
 
 // Pages that haven't been rebuilt yet are still served from the original files,
 // so every link works while the new site is being built.
-const OLD_PAGES = ['services.html', 'aboutus.html', 'contact.html'];
+const OLD_PAGES = ['aboutus.html', 'contact.html'];
 const OLD_FILES = [...OLD_PAGES, 'styles.css', 'script.js', 'Assets'];
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.woff2': 'font/woff2' };
 const oldPages = {

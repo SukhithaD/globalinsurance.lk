@@ -6,9 +6,9 @@ const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
 }), { rootMargin: '0px 0px 4% 0px' });
 document.querySelectorAll('[data-reveal]').forEach((el) => seen.observe(el));
 
-const strip = document.querySelector('.partners')!;
-new IntersectionObserver(([e]) => strip.toggleAttribute('data-offscreen', !e.isIntersecting)).observe(strip);
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+const strip = document.querySelector('.partners');
+if (strip) new IntersectionObserver(([e]) => strip.toggleAttribute('data-offscreen', !e.isIntersecting)).observe(strip);
+if (strip && matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // The logo strip stands still here and is scrolled by hand, so the keyboard must reach it.
   const track = strip.querySelector('.animate-marquee')?.parentElement;
   track?.setAttribute('tabindex', '0'); track?.setAttribute('role', 'region'); track?.setAttribute('aria-label', 'Partner logos');
@@ -39,10 +39,9 @@ async function play(tile: HTMLElement) {
   delete tile.dataset.play;
 }
 const tiles = document.querySelectorAll<HTMLElement>('.tile');
-tiles.forEach((tile) => {
-  tile.addEventListener('pointerenter', () => play(tile));
-  tile.addEventListener('focus', () => { if (tile.matches(':focus-visible')) play(tile); });
-});
+const iconOf = (target: EventTarget | null) => (target as Element | null)?.closest?.<HTMLElement>('[data-icon]');
+document.addEventListener('pointerover', (e) => { const el = iconOf(e.target); if (el && e.pointerType !== 'touch' && !el.contains(e.relatedTarget as Node)) play(el); });
+document.addEventListener('focusin', (e) => { const el = iconOf(e.target); if (el && (e.target as Element).matches(':focus-visible')) play(el); });
 if (matchMedia('(hover: none)').matches) {
   const view = new IntersectionObserver((entries) => entries.filter((e) => e.isIntersecting).forEach((e, i) => { view.unobserve(e.target); setTimeout(() => play(e.target as HTMLElement), 250 + i * 160); }), { threshold: 0.8 });
   tiles.forEach((t) => view.observe(t));

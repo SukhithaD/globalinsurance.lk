@@ -1,0 +1,51 @@
+---
+import Page from '../layouts/Page.astro';
+import { getImage } from 'astro:assets';
+import { Icon } from '../components/Icon';
+import { IconArt } from '../components/IconArt';
+import { services } from '../lib/services';
+import { art } from '../lib/art';
+import { camera } from '../lib/model';
+import modelFile from '../assets/model.png';
+
+const [large, middle, small] = await Promise.all([1500, 1200, 900].map((width) => getImage({ src: modelFile, width, format: 'webp', quality: 80 })));
+const model = { src: large.src, srcset: `${small.src} 900w, ${middle.src} 1200w, ${large.src} 1500w`, width: modelFile.width, height: modelFile.height };
+---
+<Page current="Services" title="Insurance Services | GIBS (Pvt) Ltd." description="Motor, property, engineering, personal, group and liability insurance under one roof, with a team that guides you from choosing a policy to making a claim.">
+  <section class="page-hero">
+    <div class="page-hero-art" aria-hidden="true"><img {...model} sizes="(max-width: 860px) 150vw, 1300px" alt="" fetchpriority="high" /></div>
+    <div class="wrap page-hero-copy">
+      <h1>Insurance Solutions For All, Under One Roof</h1>
+      <p>Live your Life! We will look after the rest.</p>
+    </div>
+  </section>
+
+  <section class="statement">
+    <p class="wrap" data-reveal>With an unblemished reputation spanning 20 years, our experienced professionals provide a highly client-oriented service. Our qualified staff will guide you through the selection process, helping you make an informed decision that suits your needs and budget. When you need us most, at the time of a claim, our team will be there to guide you through the entire process.</p>
+  </section>
+
+  <section class="cover wrap" id="services">
+    <h2 data-reveal>Our Expert Insurance Services</h2>
+    <div class="cover-grid">
+      <div class="cover-list">
+        {services.map((s, i) => (
+          <details class="cover-item" name="service" id={s.id} data-icon={s.id} open={i === 0}>
+            <summary><IconArt id={s.id} art={art} /><h3>{s.title}</h3><span class="toggle" aria-hidden="true"></span></summary>
+            <div class="cover-body">
+              <div class="shot" style={camera(s.id)} aria-hidden="true"><div class="camera"><img {...model} sizes="190vw" alt="" loading="lazy" /></div></div>
+              <p>{s.summary}</p>
+              <ul>{s.covers.map((c) => <li><Icon name="check" size={18} /><span>{c.text ? <><strong>{c.title}:</strong> {c.text}</> : c.title}</span></li>)}</ul>
+              <a class="btn" data-press href="contact.html#contact-form"><span>Get a Quote</span><Icon name="arrow" /></a>
+            </div>
+          </details>
+        ))}
+      </div>
+      <div class="cover-stage" style={camera(services[0].id)}>
+        <div class="camera">
+          <img {...model} sizes="1300px" alt="A scale model of a home with a car, a clinic, an office building and a warehouse" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  </section>
+  <script>import '../scripts/services.ts';</script>
+</Page>
