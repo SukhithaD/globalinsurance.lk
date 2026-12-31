@@ -1,105 +1,120 @@
 /* About Us. Every name starts with "ab-", so nothing here can touch another page.
    Text comes in the same sizes as on the Homepage and Services: h1, h2, h3 and one body size. */
-.ab-open { --w: min(38vw, (100svh - 310px) * 1.24, 690px); --h: calc(var(--w) * 0.75); position: relative; overflow: clip; padding: clamp(26px, 3vw, 44px) 0 clamp(20px, 2vw, 30px); text-align: center; background: linear-gradient(#fff, #eaf2fb 76%, var(--page)); }
-.ab-open h1 { padding-inline: 16px; font-size: clamp(34px, 3.9vw, 58px); color: #0b1b45; }
-.ab-open > p { margin-top: 14px; padding-inline: var(--side); font-size: clamp(17px, 1.4vw, 20px); color: #41506f; text-wrap: balance; }
+.ab-open { padding: clamp(44px, 5vw, 76px) 0 clamp(150px, 14vw, 206px); text-align: center; background: linear-gradient(#fff, #dbe9f8 62%, var(--page)); }
+.ab-open h1 { font-size: clamp(34px, 3.9vw, 58px); color: #0b1b45; text-wrap: balance; }
+.ab-open p { max-width: 60ch; margin: 16px auto 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; color: #41506f; text-wrap: balance; }
 /* Words rise into place as they sharpen: after Arc UI's TextReveal (uiarc.dev, MIT, (c) 2026 Elia Kuratli). */
 .ab-clip { display: inline-block; vertical-align: top; padding: 0.1em 0.16em 0.24em; margin: -0.1em -0.16em -0.24em; mask-image: linear-gradient(#000 calc(100% - 0.18em), transparent); }
 .ab-clip > span { display: inline-block; animation: ab-rise 620ms var(--ease) calc(var(--i) * 60ms) backwards; }
 @keyframes ab-rise { from { transform: translateY(0.34em); opacity: 0; filter: blur(6px); } }
 
-/* The gallery: twelve photos on the inside of a round wall, turned by hand. Turning, throwing and the give under
-   the pointer follow Bencho's Carousel (bencho.dev, MIT, (c) 2026 Lorenzo Cabra). Everything is measured in photo widths. */
-.ab-room { --radius: calc(var(--w) * 1.96); position: relative; height: var(--h); margin-top: clamp(20px, 2.2vw, 34px); perspective: calc(var(--w) * 2.7); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.ab-room[data-held] { cursor: grabbing; }
-.ab-turn, .ab-wall { position: absolute; inset: 0; transform-style: preserve-3d; }
-.ab-turn { transform: translateZ(calc(var(--w) * 1.215)); }
-.ab-wall { will-change: transform; }
-.ab-turn, .ab-wall { pointer-events: none; }
-.ab-photo { pointer-events: auto; opacity: 0; animation: ab-show 1ms 4s forwards; }
-@keyframes ab-show { to { opacity: 1; } } /* should scripts ever fail, the photos appear on their own */
-.ab-room[data-ready] .ab-photo { opacity: 1; animation: none; }
-.ab-room[data-poured] .ab-photo { opacity: 0; }
-.ab-genie { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
-.ab-photo { position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); border-radius: 16px; overflow: hidden; background: #dce7f5; -webkit-user-drag: none; transform: rotateY(calc(var(--i) * -30deg)) translateZ(calc(var(--radius) * -1 - var(--sink, 0) * 14px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 460ms var(--ease); }
-.ab-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.ab-photo[data-out] img { visibility: hidden; }
-.ab-photo[data-out] { background: transparent; }
-.ab-photo:focus-visible { outline-offset: -6px; outline-color: #fff; box-shadow: 0 0 0 4px var(--blue); }
-.ab-controls { position: relative; display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: clamp(18px, 1.8vw, 28px); }
-.ab-controls h2 { min-width: 92px; font-size: clamp(17px, 1.4vw, 20px); color: #0b1b45; letter-spacing: 0; }
-.ab-controls .round:first-child .icon, .ab-bar .round:first-child .icon { rotate: 180deg; }
-.ab-controls .pause { position: absolute; left: calc(50% + 122px); }
+:where(.ab-story, .ab-values, .ab-bio, .ab-leaders, .ab-facts) :where(p, li), .ab-sub { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.75; color: #33405f; text-wrap: pretty; }
+:is(.ab-story, .ab-bio) strong { font-weight: 600; color: #0b1b45; }
+.ab-story h2, .ab-team > h2, .ab-gallery > h2 { font-size: clamp(29px, 3vw, 42px); color: #0b1b45; }
+.ab-values h2, .ab-facts h3, .ab-bio h3, .ab-leaders h3 { font-size: clamp(20px, 1.6vw, 23px); line-height: 1.35; letter-spacing: 0; color: #0b1b45; }
 
-/* One grid for the whole story: titles on the left, words on the right */
-.ab-row { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px 40px; align-items: start; }
-.ab-about h2, .ab-team > h2 { font-size: clamp(29px, 3vw, 42px); color: #0b1b45; }
-.ab-row h3, .ab-chairman h3, .ab-leaders h3 { font-size: clamp(20px, 1.6vw, 23px); }
-.ab-text p, .ab-values p, .ab-team > p, .ab-credentials li, .ab-role, .ab-years { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.75; text-wrap: pretty; }
-.ab-text p, .ab-team > p { color: #33405f; }
-.ab-text p + p { margin-top: 20px; }
-.ab-text strong { font-weight: 600; color: #0b1b45; }
-
-.ab-about { padding-block: clamp(64px, 7.5vw, 112px); }
-.ab-text .btn { margin-top: 32px; }
-.ab-years, .ab-text .ab-role, .ab-role { font-weight: 600; color: var(--blue); }
-.ab-years { margin-top: 14px; font-variant-numeric: tabular-nums; }
+/* About GIBS: the story, with the facts beside it. One sheet that rises over the opening. */
+.ab-about { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-top: calc(clamp(96px, 9.4vw, 140px) * -1); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 30px 70px -44px rgb(9 31 88 / 0.45); animation: ab-sheet 700ms var(--ease) 180ms backwards; }
+@keyframes ab-sheet { from { transform: translateY(26px); opacity: 0; } }
+.ab-story { padding: clamp(36px, 4.2vw, 62px); }
+.ab-story p { margin-top: 20px; }
+.ab-story .btn { margin-top: 32px; }
+.ab-facts { display: flex; flex-direction: column; padding: clamp(36px, 4.2vw, 62px) clamp(28px, 3.4vw, 50px); background: var(--navy); }
+.ab-facts p, .ab-facts li { color: #e3eafd; }
+.ab-facts .ab-years { font-size: clamp(29px, 3vw, 42px); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; color: #fff; }
 /* The year rolls on from 2007 to 2027: after Arc UI's SlotText (MIT). */
-.ab-reel { display: inline-block; height: 1.75em; overflow: hidden; vertical-align: top; font-style: normal; mask-image: linear-gradient(transparent 4%, #000 34%, #000 66%, transparent 96%); }
-.ab-reel b { display: block; font-weight: inherit; transform: translateY(calc(var(--n) * -1.75em)); }
-.ab-reel u { display: block; height: 1.75em; text-decoration: none; }
-.ab-years[data-seen] .ab-reel b { animation: ab-roll 2200ms cubic-bezier(0.5, 0, 0.1, 1) backwards; }
+.ab-reel { position: relative; display: inline-block; height: 1.3em; overflow: hidden; vertical-align: top; font-style: normal; mask-image: linear-gradient(transparent 2%, #000 22%, #000 78%, transparent 98%); }
+.ab-reel s { visibility: hidden; } /* keeps the place exactly as wide as the last figure */
+.ab-reel b { position: absolute; inset: 0 -0.2em auto; text-align: center; font-weight: inherit; transform: translateY(calc(var(--n) * -1.3em)); animation: ab-roll 2200ms cubic-bezier(0.5, 0, 0.1, 1) 500ms backwards; }
+.ab-reel u { display: block; height: 1.3em; text-decoration: none; }
 @keyframes ab-roll { from { transform: none; } }
-.ab-credentials { margin-top: clamp(48px, 5.5vw, 80px); padding-top: clamp(32px, 3.4vw, 48px); }
-.ab-credentials h3 { color: #0b1b45; }
-.ab-credentials ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; }
-.ab-credentials li { font-weight: 600; line-height: 1.5; color: var(--navy); text-wrap: balance; }
+.ab-facts h3 { margin-top: auto; padding-top: 40px; color: #fff; }
+.ab-facts ul { margin-top: 18px; }
+.ab-facts li { display: flex; align-items: center; gap: 18px; line-height: 1.5; }
+.ab-facts li + li { margin-top: 14px; }
+.ab-logo { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 16px; background: #fff; }
+.ab-logo img { width: auto; height: auto; max-width: 56px; max-height: 60px; }
 
-.ab-values { padding-block: clamp(56px, 6.5vw, 96px); background: var(--navy); color: #fff; }
-.ab-values p { color: #dbe4fb; }
-.ab-values .ab-row { padding-block: clamp(26px, 2.8vw, 40px); }
-/* a fine line draws itself across as each part is reached */
-.ab-rule { position: absolute; inset: 0 0 auto; height: 1px; background: #cbd8ee; transform-origin: 0 50%; }
-.ab-rule[data-reveal] { opacity: 1; transform: scaleX(0); transition: transform 1300ms cubic-bezier(0.65, 0, 0.15, 1); }
-.ab-rule[data-seen] { transform: none; }
-.ab-values .ab-rule { background: rgb(255 255 255 / 0.22); }
+/* Vision, mission, commitment */
+.ab-values { padding-block: clamp(64px, 7.5vw, 112px); }
+.ab-values .wrap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.7vw, 24px); }
+.ab-values article { padding: clamp(28px, 2.8vw, 42px); border-radius: 22px; background: #fff; box-shadow: 0 10px 30px -18px rgb(9 31 88 / 0.18); }
+.ab-values h2 { margin-top: 24px; }
+.ab-values p { margin-top: 10px; }
+/* the icons draw themselves as they are reached, and each makes one small movement under the pointer */
+.ab-mark { display: block; width: 60px; height: 60px; margin-left: -4px; overflow: visible; fill: none; stroke: var(--navy); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ab-mark :is(path, circle) { stroke-dasharray: 1 2; transition: stroke-dashoffset 1100ms cubic-bezier(0.65, 0, 0.15, 1) 250ms; }
+.ab-mark g { transform-origin: 24px 24px; }
+[data-reveal]:not([data-seen]) .ab-mark :is(path, circle) { stroke-dashoffset: 1.02; stroke-opacity: 0; }
 
-.ab-team { padding-block: clamp(64px, 7.5vw, 112px); }
-.ab-team > p { margin-top: 12px; }
-.ab-team img { display: block; width: 100%; height: auto; border-radius: 16px; background: #dce7f5; }
-.ab-chairman { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: clamp(32px, 3.6vw, 52px); }
-.ab-chairman h3, .ab-leaders h3 { color: #0b1b45; }
-.ab-chairman .ab-role { margin-top: 2px; }
-.ab-leaders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 36px); margin-top: clamp(44px, 5vw, 76px); }
-.ab-leaders img { aspect-ratio: 1 / 1.08; object-fit: cover; }
-.ab-leaders h3 { margin-top: 18px; }
+/* The team */
+.ab-team { padding-block: 0 clamp(72px, 8vw, 120px); }
+.ab-team > h2, .ab-team > .ab-sub { text-align: center; }
+.ab-sub { margin-top: 12px; }
+.ab-portrait { overflow: hidden; background: #dce7f5; }
+.ab-portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ab-chairman { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: clamp(32px, 3.6vw, 52px); border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 10px 30px -18px rgb(9 31 88 / 0.18); }
+.ab-chairman .ab-portrait { position: relative; }
+.ab-chairman .ab-portrait img { position: absolute; inset: 0; }
+.ab-bio { padding: clamp(32px, 3.8vw, 56px); }
+.ab-bio p + p { margin-top: 16px; }
+.ab-bio .ab-role, .ab-leaders .ab-role { margin-top: 2px; font-weight: 600; color: var(--blue); }
+.ab-leaders { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.7vw, 24px); margin-top: clamp(12px, 1.7vw, 24px); }
+.ab-leaders li { border-radius: 22px; overflow: hidden; background: #fff; box-shadow: 0 10px 30px -18px rgb(9 31 88 / 0.18); }
+.ab-leaders .ab-portrait { aspect-ratio: 1; }
+.ab-leaders li > :last-child { padding: 22px clamp(20px, 2vw, 30px) 26px; }
 
-.ab-viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #fff; touch-action: none; }
-.ab-viewer::backdrop { background: none; }
-.ab-shade { position: absolute; inset: 0; background: rgb(7 16 44 / 0.93); }
-.ab-frame { position: absolute; transform-origin: 0 0; border-radius: 12px; overflow: hidden; cursor: grab; will-change: transform; }
-.ab-frame img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
-.ab-bar { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; display: flex; align-items: center; gap: 18px; }
-.ab-count { min-width: 76px; text-align: center; font-variant-numeric: tabular-nums; }
-.ab-close { position: absolute; right: 24px; top: 24px; }
-.ab-bar, .ab-close { transition: opacity 240ms ease; }
-.ab-viewer:not([data-in]) :is(.ab-bar, .ab-close) { opacity: 0; }
+/* The gallery, last: all twelve photos in two rows on the inside of a round wall, turned by hand. Turning and throwing
+   follow Bencho's Carousel (bencho.dev, MIT, (c) 2026 Lorenzo Cabra). The visitor stands at the centre of the wall. */
+.ab-gallery { --w: clamp(210px, 19.5vw, 300px); --h: calc(var(--w) * 0.76); --gap: 16px; --block: calc(var(--h) * 2 + var(--gap)); position: relative; overflow: clip; padding: clamp(56px, 6vw, 88px) 0 clamp(48px, 5vw, 72px); background: #e6eff9; text-align: center; }
+.ab-room { position: relative; height: calc(var(--block) * 1.19); margin-top: clamp(20px, 2.4vw, 36px); perspective: calc(var(--w) * 4); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ab-room:not([data-ready]) { opacity: 0; animation: ab-show 1ms 6s forwards; }
+@keyframes ab-show { to { opacity: 1; } } /* should scripts ever fail, the photos appear on their own */
+.ab-room[data-poured] .ab-wall { visibility: hidden; }
+.ab-room[data-held] { cursor: grabbing; }
+.ab-turn, .ab-wall { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+.ab-turn { transform: translateZ(calc(var(--w) * 4)); }
+.ab-wall { will-change: transform; }
+.ab-col { position: absolute; left: 50%; top: 50%; display: grid; gap: var(--gap); width: var(--w); margin: calc(var(--block) / -2) 0 0 calc(var(--w) / -2); pointer-events: auto; transform: rotateY(calc(var(--c) * -15.2deg)) translateZ(calc(var(--w) * -4)); }
+.ab-col[data-away] { display: none; }
+.ab-col img { display: block; width: var(--w); height: var(--h); border-radius: 14px; object-fit: cover; background: #cfdff2; -webkit-user-drag: none; }
+.ab-genie { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
+.ab-controls { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: clamp(20px, 2.2vw, 32px); }
+.ab-controls .round:first-child .icon { rotate: 180deg; }
 
+@media (min-width: 1700px) { .ab-room { height: calc(var(--block) * 1.36); } }
+@media (min-width: 2200px) { .ab-room { height: calc(var(--block) * 1.54); } }
+@media (hover: hover) and (pointer: fine) {
+  .ab-values article:hover .ab-mark { stroke: var(--blue); }
+  .ab-mark { transition: stroke 300ms ease; }
+  .ab-values article:hover .ab-vision g { animation: ab-look 1300ms var(--ease); }
+  .ab-values article:hover .ab-mission g { animation: ab-hit 700ms var(--ease); }
+  .ab-values article:hover .ab-tick { animation: ab-draw 700ms cubic-bezier(0.65, 0, 0.15, 1); }
+}
+@keyframes ab-look { 30% { transform: translateX(-5px); } 65% { transform: translateX(5px); } }
+@keyframes ab-hit { 0% { transform: translate(9px, -9px); opacity: 0; } 55% { transform: translate(-1.5px, 1.5px); opacity: 1; } }
+@keyframes ab-draw { from { stroke-dashoffset: 1.02; } }
 
 @media (max-width: 860px) {
-  .ab-open { --w: min(82vw, (100svh - 370px) * 1.02, 520px); --h: calc(var(--w) * 0.98); padding-top: 32px; }
-  .ab-open h1 { font-size: clamp(29px, 8.7vw, 40px); }
-  .ab-room { height: calc(var(--h) * 0.88); }
-  .ab-photo { border-radius: 14px; }
-  .ab-row, .ab-chairman { grid-template-columns: minmax(0, 1fr); }
-  .ab-credentials ul { grid-template-columns: minmax(0, 1fr); }
-  .ab-leaders { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .ab-leaders li { display: grid; grid-template-columns: 40% minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 20px; }
-  .ab-leaders img { grid-row: 1 / 3; }
-  .ab-leaders h3 { align-self: end; margin: 0; }
-  .ab-close { right: 14px; top: 14px; }
+  .ab-open { padding: 36px 0 128px; }
+  .ab-open h1 { font-size: clamp(27px, 8vw, 40px); }
+  .ab-about { margin-top: -84px; }
+  .ab-about, .ab-chairman, .ab-values .wrap, .ab-leaders { grid-template-columns: minmax(0, 1fr); }
+  .ab-story, .ab-facts, .ab-bio, .ab-values article { padding: 30px 24px; }
+  .ab-facts h3 { padding-top: 30px; }
+  .ab-values article { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 20px; align-items: center; }
+  .ab-mark { width: 48px; height: 48px; margin: 0; }
+  .ab-values h2 { margin: 0; }
+  .ab-values p { grid-column: 1 / -1; margin-top: 14px; }
+  .ab-chairman .ab-portrait img { position: static; height: auto; }
+  .ab-leaders li { display: grid; grid-template-columns: 38% minmax(0, 1fr); }
+  .ab-leaders .ab-portrait { aspect-ratio: auto; min-height: 148px; position: relative; }
+  .ab-leaders .ab-portrait img { position: absolute; inset: 0; }
+  .ab-leaders li > :last-child { align-self: center; padding: 16px 20px; }
+  .ab-gallery { --w: min(58vw, 290px); --gap: 12px; }
+  .ab-room { height: calc(var(--block) * 1.05); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ab-clip > span, .ab-years[data-seen] .ab-reel b { animation: none; }
-  .ab-photo { transition: none; }
+  .ab-clip > span, .ab-reel b, .ab-about, .ab-values article:hover .ab-mark * { animation: none !important; }
+  .ab-mark :is(path, circle) { transition: none; }
 }

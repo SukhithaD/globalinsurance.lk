@@ -2,7 +2,7 @@
 
 Parts of the About Us page are adapted from these projects, both under the MIT License:
 
-- **Bencho** (https://bencho.dev), Copyright (c) 2026 Lorenzo Cabra: how the gallery wall turns, is thrown, and gives under the pointer (`src/scripts/about.ts`, `src/styles/about.css`).
+- **Bencho** (https://bencho.dev), Copyright (c) 2026 Lorenzo Cabra: how the gallery wall turns and is thrown (`src/scripts/about.ts`, `src/styles/about.css`).
 - **Arc UI** (https://uiarc.dev), Copyright (c) 2026 Elia Kuratli: the headline's rising words and the rolling year (`src/styles/about.css`).
 
 ## MIT License
