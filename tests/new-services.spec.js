@@ -50,5 +50,7 @@ test('no errors, nothing missing, nothing wider than the screen, and 20 years th
 
 test('accessibility', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.evaluate(() => document.querySelectorAll('[data-reveal]').forEach((e) => e.setAttribute('data-seen', '')));
+  // check the text as it is read, not halfway through easing in
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[data-reveal]')].every((e) => getComputedStyle(e).opacity === '1'))).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([]);
 });
