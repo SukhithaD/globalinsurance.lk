@@ -17,6 +17,10 @@ import receptionFile from '../assets/building/reception.webp';
 import valuesFile from '../assets/building/values.webp';
 import boardroomFile from '../assets/building/boardroom.webp';
 import galleryFile from '../assets/building/gallery.webp';
+import receptionShade from '../assets/building/reception-shade.webp';
+import valuesShade from '../assets/building/values-shade.webp';
+import boardroomShade from '../assets/building/boardroom-shade.webp';
+import galleryShade from '../assets/building/gallery-shade.webp';
 import markFile from '../../Assets/logo.jpg';
 import '../styles/about.css';
 
@@ -31,6 +35,8 @@ const leaders = await Promise.all([
 
 // The building is our own model, made in Blender (tools/building). Each floor is one wide picture that stands on the slab below it.
 const scenes = Object.fromEntries(await Promise.all(Object.entries({ roof: roofFile, reception: receptionFile, values: valuesFile, boardroom: boardroomFile, gallery: galleryFile }).map(async ([name, file]) => [name, await sized(file, [1100, 1600, 2200], 82)] as const)));
+/** The same rooms before the sun comes in; they are only seen for a moment, so they are smaller. */
+const shades = Object.fromEntries(await Promise.all(Object.entries({ reception: receptionShade, values: valuesShade, boardroom: boardroomShade, gallery: galleryShade }).map(async ([name, file]) => [name, await sized(file, [1200], 74)] as const)));
 const mark = await getImage({ src: markFile, width: 260, format: 'webp', quality: 90 });
 // The gallery photos are the originals, pixel for pixel (tools/make-gallery-photos.py), and are never shown larger than they can bear.
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/gallery/*.webp', { eager: true });
@@ -69,12 +75,12 @@ const values = [
         <ul>{([['Insurance Regulatory Commission of Sri Lanka', ircsl], ['Sri Lanka Insurance Brokers Association', sliba], ['National Chamber of Commerce of Sri Lanka', nccsl]] as const).map(([name, logo], i) => <li data-hang style={`--i:${i}`}><span class="ab-hung"><img src={logo.src} width={logo.width} height={logo.height} alt="" /></span>{name}</li>)}</ul>
       </div>
     </div>
-    <div class="ab-scene"><img {...scenes.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-sign" src={mark.src} width={mark.attributes.width} height={mark.attributes.height} alt="" loading="lazy" /></div>
+    <div class="ab-scene" data-play><img {...scenes.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.reception} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-sign" src={mark.src} width={mark.attributes.width} height={mark.attributes.height} alt="" loading="lazy" /></div>
   </section>
 
   <section class="ab-floor ab-values">
-    <div class="wrap">{values.map(([title, , text], i) => <article><div data-reveal style={`--i:${i * 2}`}><h2>{title}</h2><p>{text}</p></div><div class="ab-window" style={`--at:${[16.1, 50, 83.9][i]}%`}><ValuesScene scene={scenes.values} sizes="330vw" only={i} /></div></article>)}</div>
-    <ValuesScene scene={scenes.values} sizes="100vw" />
+    <div class="wrap">{values.map(([title, , text], i) => <article><div data-reveal style={`--i:${i * 2}`}><h2>{title}</h2><p>{text}</p></div><div class="ab-window" style={`--at:${[16.1, 50, 83.9][i]}%`}><ValuesScene scene={scenes.values} shade={shades.values} sizes="330vw" only={i} /></div></article>)}</div>
+    <ValuesScene scene={scenes.values} shade={shades.values} sizes="100vw" />
   </section>
 
   <section class="ab-floor ab-team">
@@ -86,14 +92,14 @@ const values = [
         <div class="ab-bio" data-reveal>
           <h3>Mr. Nalin Dharmasinghe</h3>
           <p class="ab-role">Chairman / Managing Director</p>
-          <p>Mr. Nalin Dharmasinghe counts <strong>over 32 years of experience</strong> in the field of insurance and has held many senior positions in the industry. He has held positions in the Sri Lanka Insurance Brokers Association (SLIBA) and was the <strong>President of the association from 2019 – 2021</strong>.</p>
-          <p>He is a <strong>Fellow Member of the Chartered Institute of Marketing</strong>, London, United Kingdom and has obtained his MBA from the Australian Institute of Business Studies. Furthermore, he earned his Bsc Degree from the University of Colombo, Sri Lanka in Double Mathematics.</p>
-          <p>Having held senior positions in several leading insurance companies in Sri Lanka in the past has helped him to gain an excellent in depth knowledge of the behaviour of the insurance companies and the underwriters. Also, he is maintaining a <strong>strong business relationship with overseas re-insurers</strong> which assists him to negotiate at the time of arranging re-insurance facilities.</p>
+          <p>Mr. Nalin Dharmasinghe counts over 32 years of experience in the field of insurance and has held many senior positions in the industry. He has held positions in the Sri Lanka Insurance Brokers Association (SLIBA) and was the President of the association from 2019 – 2021.</p>
+          <p>He is a Fellow Member of the Chartered Institute of Marketing, London, United Kingdom and has obtained his MBA from the Australian Institute of Business Studies. Furthermore, he earned his Bsc Degree from the University of Colombo, Sri Lanka in Double Mathematics.</p>
+          <p>Having held senior positions in several leading insurance companies in Sri Lanka in the past has helped him to gain an excellent in depth knowledge of the behaviour of the insurance companies and the underwriters. Also, he is maintaining a strong business relationship with overseas re-insurers which assists him to negotiate at the time of arranging re-insurance facilities.</p>
         </div>
       </article>
       <ul class="ab-leaders">{leaders.map((l, i) => <li data-hang style={`--i:${i}`}><div class="ab-hung ab-portrait"><img {...l.photo} sizes="(max-width: 860px) 40vw, 260px" style={`object-position:${l.at}`} alt={l.name} loading="lazy" /></div><div><h3>{l.name}</h3><p class="ab-role">{l.role}</p></div></li>)}</ul>
     </div>
-    <div class="ab-scene"><img {...scenes.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
+    <div class="ab-scene" data-play><img {...scenes.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.boardroom} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
   </section>
 
   <section class="ab-floor ab-gallery" aria-roledescription="carousel" aria-labelledby="gallery">
@@ -111,8 +117,8 @@ const values = [
       <PauseMotion client:idle />
       <button type="button" class="round" data-press data-turn="1" aria-label="Turn to the next photos"><Icon name="arrow" size={20} /></button>
     </div>
-    <div class="ab-scene"><img {...scenes.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
+    <div class="ab-scene" data-play><img {...scenes.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /><img class="ab-shade" {...shades.gallery} sizes="(max-width: 860px) 1000px, 100vw" alt="" loading="lazy" /></div>
   </section>
-  <noscript><style is:inline>[data-hang] .ab-hung, .ab-hung[data-hang], .ab-arrow { opacity: 1 !important; } .ab-moving img { transform: translateX(calc((1 / var(--n) - 1) * 100%)) !important; } .ab-room:not([data-ready]) { overflow-x: auto; height: auto; opacity: 1; animation: none; } .ab-turn, .ab-wall, .ab-col { position: static; transform: none; margin: 0; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-controls { display: none; }</style></noscript>
+  <noscript><style is:inline>[data-hang] .ab-hung, .ab-hung[data-hang], .ab-arrow { opacity: 1 !important; } .ab-tube, .ab-umbrella { transform: none !important; } .ab-shade { display: none !important; } .ab-room:not([data-ready]) { overflow-x: auto; height: auto; opacity: 1; animation: none; } .ab-turn, .ab-wall, .ab-col { position: static; transform: none; margin: 0; } .ab-wall { display: flex; gap: 16px; width: max-content; padding-inline: 20px; } .ab-controls { display: none; }</style></noscript>
   <script>import '../scripts/about.ts';</script>
 </Page>

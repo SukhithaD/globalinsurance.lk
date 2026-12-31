@@ -1,0 +1,9 @@
+Global Insurance Brokers & Services (Pvt) Ltd: credits
+
+The rooms on the About Us page are our own 3D scenes. Some of the furniture in them is adapted (recoloured and resized) from the
+Khronos glTF Sample Assets. CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+- GlamVelvetSofa, the sofa (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa): (c) 2021, Wayfair, LLC, CC-BY-4.0, Eric Chadwick for Everything.
+- ScatterPlant, the plants (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatterPlant): (c) 2024, Darmstadt Graphics Group GmbH, CC-BY-4.0, Eric Chadwick for Materials and animation; (c) 2021, Public domain, CC0-1.0, Rico Cilliers for Original asset.
+- SheenChair, the chairs (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair): (c) 2020, Wayfair, LLC, CC0-1.0, Eric Chadwick for Everything.
+- Studio light: Poly Haven (https://polyhaven.com), CC0.

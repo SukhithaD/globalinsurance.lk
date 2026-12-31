@@ -1,8 +1,10 @@
-# The floors of the building on the About Us page. Usage: python scenes.py <floor> 2200 36   (needs: pip install bpy==5.3.1)
-# Then objects.py 2200 40 for what moves, and prepare.py 2200 to place the pictures in src/assets/building.
-import sys, time, os; from kit import *; os.makedirs('out/film', exist_ok=True)
+# The floors of the building on the About Us page (needs: pip install bpy==5.3.1; see real.py for the models and the light).
+# Usage: python scenes.py <floor> 2200 44 | tee -a out/r2.log; then SHADE=-shade python scenes.py <floor> 1200 16 for the room
+# before the sun comes in (all but the roof); then prepare.py 2200 in the repository's root.
+import sys,time,os; from real import *
 name,W,spp=sys.argv[-3],int(sys.argv[-2]),int(sys.argv[-1]); t=time.time(); s=reset(); mats()
 r=math.radians
+P={}; PIVOT=dict(arrow=(0,-1.55,1.0),tube=(-4.05,-1.6,1.155),umbrella=(3.75,-1.6,.30))
 def reception():
     room(); light(); box(-4.1,-2.0,.012,3.6,2.3,.014,'rug',b=.006); sofa(-4.45,-1.25,0,2.3); armchair(-2.7,-2.0,r(-62)); roundtable(-4.2,-2.35); roundtable(-3.75,-2.75,.26,.46,'white')
     box(-4.28,-2.42,.38,.30,.21,.02,'navy',b=.003,rot=.3); box(-4.27,-2.42,.40,.28,.20,.018,'paper',b=.003,rot=.12); palm(-6.05,-1.0,0,2.2,1.05,4); lamp(-2.85,-.75)
@@ -11,8 +13,10 @@ def reception():
     palm(6.3,-1.15,0,1.95,.95,9); palm(1.55,-.8,0,1.35,.75,12,13); return 470
 def values():
     room(); light()
-    for x in(-4.05,0,4.05): plinth(x,-1.6,1.15,.30)
-    target(0,-1.55,.30,arrow=False)
+    for x in(-4.05,0,4.05): plinth(x,-1.6,1.35,.30)
+    target(0,-1.5,.30,arrow=False); telescope(-4.05,-1.6,.30,part='stand')
+    P['arrow']=made(lambda: target(0,-1.5,.30,face=False)); P['tube']=made(lambda: telescope(-4.05,-1.6,.30,part='tube')); P['umbrella']=made(umbrella,4.05,-1.6,.30)
+    for o in sum(P.values(),[]): o.visible_camera=False  # they are drawn on their own below, but throw their shadows here
     return 400
 def gallery():
     room(); light(); bench(-2.0,-1.9); bench(1.5,-1.9); palm(-5.7,-1.15,0,2.0,1.0,51); palm(5.75,-1.15,0,1.75,.92,52,14)
@@ -32,4 +36,6 @@ def roof():
     box(-4.05,-2.0,0,4.1,2.6,.05,'oak',b=.008); parasol(-4.05,-1.75); armchair(-5.05,-2.05,r(58)); armchair(-3.05,-2.05,r(-58)); roundtable(-4.05,-2.25,.40,.44,'white'); palm(-6.35,-1.0,0,2.3,1.1,31); palm(-1.45,-.9,0,1.6,.8,33,13)
     box(4.2,-1.4,0,2.6,1.7,1.9,'white',b=.02); slats(3.05,4.35,-2.27,.02,1.80); box(4.95,-2.262,0,.78,.03,1.60,'navy',b=.004); box(4.2,-1.55,1.9,3.0,2.2,.09,'white',b=.012); palm(6.2,-1.7,0,2.0,1,35)
     box(1.35,-1.2,0,1.9,.55,.40,'white',b=.014); [grass(.65+i*.28,-1.2,.38,.40,40+i,n=70) for i in range(6)]; return 400
-H=globals()[name](); camera(view=13.2,W=W,H=round(W*H/1440)); print('built',round(time.time()-t,1)); render(f'{os.getcwd()}/out/{name}-{W}.png',spp); print(name,'done',round(time.time()-t,1))
+H=globals()[name](); camera(view=13.2,W=W,H=round(W*H/1440)); print('built',round(time.time()-t,1)); render(os.getcwd()+f'/out/r2-{name}{os.environ.get('SHADE','')}-{W}.png',spp); print(name,'done',round(time.time()-t,1))
+
+for k,o in ({} if os.environ.get('SHADE') else P).items(): layer(k,o,PIVOT[k],W,0,os.getcwd()+f'/out/r2-{k}-{W}.png',spp)

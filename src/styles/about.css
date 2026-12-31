@@ -11,11 +11,14 @@
 @keyframes ab-rise { from { transform: translateY(0.34em); opacity: 0; filter: blur(6px); } }
 
 /* the wall, in the shade right under the slab above and lighter further down */
-.ab-floor { position: relative; overflow: clip; --wall: #eff2f7; --floor: linear-gradient(#d3dae4, #e4e9f0 26px, var(--wall) 190px); background: var(--floor); }
+.ab-floor { position: relative; overflow: clip; --wall: #e7ebf1; --floor: linear-gradient(#cbd3dd, #dbe1e9 26px, var(--wall) 190px); background: var(--floor); }
 .ab-floor > .wrap { position: relative; z-index: 1; padding-top: clamp(72px, 8vw, 116px); }
 .ab-scene { position: relative; left: 50%; width: 100%; min-width: 1000px; translate: -50% 0; pointer-events: none; }
 .ab-scene > img:first-child { display: block; width: 100%; height: auto; }
-.ab-floor .ab-scene > img:first-child { mask: linear-gradient(transparent, #000 40%); }
+.ab-floor .ab-scene > :is(img:first-child, .ab-shade) { mask: linear-gradient(transparent, #000 40%); }
+/* The sun comes in as you arrive: the same room without it lies on top and clears away. */
+.ab-shade { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 2200ms cubic-bezier(0.4, 0, 0.3, 1) 150ms; }
+.ab-scene:not([data-seen]) > .ab-shade { opacity: 1; }
 .ab-reception .ab-scene { margin-top: -34px; }
 
 .ab-floor h2 { font-size: clamp(28px, 3.2vw, 46px); color: #0b1b45; }
@@ -56,21 +59,22 @@
 .ab-values > .ab-scene { min-width: 0; }
 /* The sign behind the reception desk, and three objects that each make one movement as you arrive (tools/building/objects.py).
    Their places are read off the model, as shares of the picture. */
-.ab-sign { position: absolute; left: 81.2%; top: 22%; width: 6.4%; height: auto; translate: -50% 0; box-shadow: 3px 6px 10px -3px rgb(20 14 6 / 0.55); }
-.ab-arrow { --l: 47.909%; --b: 46.974%; --wd: 10.036%; --hg: 27.101%; }
-.ab-umbrella { --l: 74.252%; --b: 23.788%; --wd: 25.748%; --hg: 53.599%; }
-.ab-telescope { --l: 6.931%; --b: 23.788%; --wd: 22.580%; --hg: 53.599%; }
-.ab-moving, .ab-arrow { position: absolute; left: var(--l); bottom: var(--b); width: var(--wd); height: var(--hg); }
-.ab-moving { overflow: hidden; }
-.ab-moving img { display: block; width: calc(var(--n) * 100%); max-width: none; height: 100%; transform: translateX(calc((1 / var(--n) - 1) * 100%)); } /* a strip of film; the last picture stays */
-.ab-moving:not([data-seen]) img { transform: none; }
-.ab-moving[data-seen] img { animation: 1100ms steps(11) 250ms backwards ab-film; }
-.ab-umbrella[data-seen] img { animation-timing-function: steps(13); animation-duration: 900ms; animation-delay: 700ms; }
-@keyframes ab-film { from { transform: none; } }
+.ab-sign { position: absolute; left: 81.2%; top: 24.5%; width: 6.4%; height: auto; translate: -50% 0; box-shadow: 3px 6px 10px -3px rgb(20 14 6 / 0.55); }
+/*parts*/
+.ab-arrow { --l: 49.171%; --b: 52.316%; --wd: 4.809%; --hg: 7.843%; transform-origin: 17.2% 84.9%; }
+.ab-tube { --l: 10.283%; --b: 47.872%; --wd: 11.708%; --hg: 21.188%; transform-origin: 49.9% 51.6%; }
+.ab-umbrella { --l: 75.812%; --b: 28.879%; --wd: 11.207%; --hg: 32.385%; transform-origin: 49.5% 89.2%; }
+.ab-part { position: absolute; left: var(--l); bottom: var(--b); width: var(--wd); height: var(--hg); will-change: transform; }
+.ab-tube:not([data-seen]) { transform: rotate(30deg); }
+.ab-tube[data-seen] { animation: ab-raise 1900ms cubic-bezier(0.32, 0, 0.12, 1) 350ms backwards; }
+@keyframes ab-raise { from { transform: rotate(30deg); } }
 .ab-arrow:not([data-seen]) { opacity: 0; }
-.ab-arrow[data-seen] { animation: ab-fly 520ms cubic-bezier(0.5, 0, 0.9, 0.7) 500ms backwards, ab-quiver 420ms ease-out 1020ms; transform-origin: 20% 74%; }
-@keyframes ab-fly { from { opacity: 0; transform: translate(190%, -84%) scale(1.5); } 25% { opacity: 1; } }
-@keyframes ab-quiver { 15% { rotate: 2.4deg; } 40% { rotate: -1.6deg; } 65% { rotate: 0.8deg; } 85% { rotate: -0.3deg; } }
+.ab-arrow[data-seen] { animation: ab-fly 420ms linear 900ms backwards, ab-quiver 620ms ease-out 1320ms; }
+@keyframes ab-fly { from { opacity: 0; transform: translate(560%, -520%); } 22% { opacity: 1; } }
+@keyframes ab-quiver { 12% { rotate: 2.2deg; } 30% { rotate: -1.6deg; } 50% { rotate: 1deg; } 70% { rotate: -0.5deg; } 88% { rotate: 0.2deg; } }
+.ab-umbrella:not([data-seen]) { transform: rotate(-13deg); }
+.ab-umbrella[data-seen] { animation: ab-rock 2600ms ease-in-out 500ms backwards; }
+@keyframes ab-rock { from { transform: rotate(-13deg); } 26% { transform: rotate(5.5deg); } 48% { transform: rotate(-2.6deg); } 68% { transform: rotate(1.1deg); } 86% { transform: rotate(-0.4deg); } }
 
 .ab-team > .wrap > h2, .ab-sub { text-align: center; }
 .ab-sub { margin-top: 14px; }
@@ -92,12 +96,13 @@
 .ab-room { position: relative; height: calc(var(--block) * 1.19); margin-top: clamp(20px, 2.4vw, 36px); perspective: calc(var(--w) * 4); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .ab-room:not([data-ready]) { opacity: 0; animation: ab-show 1ms 6s forwards; }
 @keyframes ab-show { to { opacity: 1; } } /* should scripts ever fail, the photos appear on their own */
-.ab-room[data-poured] .ab-wall { visibility: hidden; }
+.ab-room[data-poured] .ab-col img { opacity: 0; } /* drawn by the genie instead, but still there to be pressed */
 .ab-room[data-held] { cursor: grabbing; }
 .ab-turn, .ab-wall { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
-.ab-turn { transform: translateZ(calc(var(--w) * 4)); }
+/* a hair short of the eye itself: a point exactly there has no size the browser can give, and tools that read the page choke on it */
+.ab-turn { transform: translateZ(calc(var(--w) * 3.96)); }
 .ab-wall { will-change: transform; }
-.ab-col { position: absolute; left: 50%; top: 50%; display: grid; gap: var(--gap); width: var(--w); margin: calc(var(--block) / -2) 0 0 calc(var(--w) / -2); pointer-events: auto; transform: rotateY(calc(var(--c) * -15.2deg)) translateZ(calc(var(--w) * -4)); }
+.ab-col { position: absolute; left: 50%; top: 50%; display: grid; gap: var(--gap); width: var(--w); margin: calc(var(--block) / -2) 0 0 calc(var(--w) / -2); pointer-events: auto; transform: rotateY(calc(var(--c) * -15.2deg)) translateZ(calc(var(--w) * -3.96)); }
 .ab-col[data-away] { display: none; }
 .ab-col img { display: block; width: var(--w); height: var(--h); border-radius: 14px; object-fit: cover; background: #cfdff2; -webkit-user-drag: none; }
 .ab-genie { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
@@ -129,7 +134,7 @@
   .ab-values .wrap { display: block; width: auto; max-width: none; padding: 0; }
   .ab-values article { padding-top: 64px; background: var(--floor); }
   .ab-values article > div:first-child { padding-inline: var(--side); }
-  .ab-window { display: flex; align-items: flex-end; height: 74vw; overflow: hidden; }
+  .ab-window { display: flex; align-items: flex-end; height: 82vw; overflow: hidden; mask: linear-gradient(transparent, #000 22%); }
   .ab-window .ab-scene { left: 50%; flex: none; width: 325vw; translate: calc(-1 * var(--at)) 0; }
 }
-@media (prefers-reduced-motion: reduce) { .ab-clip > span, .ab-years .ab-reel b, .ab-hung, .ab-moving img, .ab-arrow { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ab-clip > span, .ab-years .ab-reel b, .ab-hung, .ab-part { animation: none !important; } .ab-shade { display: none; } }

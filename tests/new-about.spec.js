@@ -67,20 +67,22 @@ test('the wall drifts by itself until it is paused', async ({ page }) => {
   await pause(page); await page.mouse.move(5, 5); await page.waitForTimeout(3500); const b = await at(); await page.waitForTimeout(500); expect(await at()).toBe(b);
 });
 
-test('frames are hung and the three objects move once, as they come into view, and end complete', async ({ page }) => {
-  const shown = (q) => page.locator(q).evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity)), film = () => page.locator('.ab-moving:visible').evaluateAll((els) => els.map((e) => { const f = e.getBoundingClientRect(), i = e.firstElementChild.getBoundingClientRect(); return Math.round((f.left - i.left) / f.width); }));
-  expect(await shown('.ab-chairman .ab-hung, .ab-arrow:visible')).toEqual(['0', '0']); expect(await film()).toEqual([0, 0]);
-  for (const q of ['.ab-values .ab-scene:visible', '.ab-chairman', '.ab-leaders']) for (const el of await page.locator(q).all()) { await el.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(2100); }
-  expect(await shown('.ab-arrow:visible, .ab-chairman .ab-hung, .ab-leaders .ab-hung')).toEqual(['1', '1', '1', '1', '1']); expect(await film()).toEqual([11, 13]);
+test('frames are hung, the sun comes in and the three objects move once, as they come into view, and end complete', async ({ page }) => {
+  const now = (q) => page.locator(q).evaluateAll((els) => els.map((e) => { const s = getComputedStyle(e); return `${s.opacity} ${s.transform}`; })), done = '1 none';
+  expect((await now('.ab-chairman .ab-hung, .ab-arrow:visible')).map((s) => s[0])).toEqual(['0', '0']); expect(await now('.ab-tube:visible, .ab-umbrella:visible')).not.toContain(done);
+  expect(new Set((await now('.ab-shade:visible')).map((s) => s[0]))).toEqual(new Set(['1']));
+  for (const q of ['.ab-facts', '.ab-reception .ab-scene', '.ab-values .ab-scene:visible', '.ab-chairman', '.ab-leaders', '.ab-team .ab-scene', '.ab-gallery .ab-scene']) for (const el of await page.locator(q).all()) { await el.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); await page.waitForTimeout(700); }
+  await expect.poll(async () => [...new Set(await now('.ab-part:visible, .ab-hung'))], { timeout: 6000 }).toEqual([done]); await expect.poll(async () => [...new Set((await now('.ab-shade:visible')).map((s) => s[0]))]).toEqual(['0']);
 });
 
 test('the photos pour out of the word Gallery as it is reached, and go back into it on the way up', async ({ page }) => {
   /** How much of the drawing holds photo rather than nothing. */
   const drawn = () => page.evaluate(() => new Promise((done) => requestAnimationFrame(() => { const c = document.querySelector('.ab-genie'), t = document.createElement('canvas'); t.width = 64; t.height = 32; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 32); const d = g.getImageData(0, 0, 64, 32).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 40; done(n / 2048); })));
   await gallery(page, 0.72); await poured(page, true); const little = await drawn();
-  await gallery(page, 0.4, 800); await poured(page, true); const more = await drawn(); expect(more).toBeGreaterThan(little + 0.1);
-  await gallery(page, 0.05); await poured(page, false); await expect(page.locator('.ab-wall')).toHaveCSS('visibility', 'visible');
-  await gallery(page, 0.4, 800); await poured(page, true); await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })); await page.waitForTimeout(900); await poured(page, false); // complete at the end of the page
+  await gallery(page, 0.5, 800); await poured(page, true); const more = await drawn(); expect(more).toBeGreaterThan(little + 0.1);
+  await gallery(page, 0.05); await poured(page, false); await expect(page.locator('.ab-col img').first()).toHaveCSS('opacity', '1');
+  await page.evaluate(() => scrollBy({ top: document.querySelector('.ab-room').getBoundingClientRect().bottom - innerHeight + 2, behavior: 'instant' })); await poured(page, false); // whole as soon as the whole wall can be seen
+  await gallery(page, 0.5, 800); await poured(page, true); await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' })); await page.waitForTimeout(900); await poured(page, false); // complete at the end of the page
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload({ waitUntil: 'networkidle' }); await gallery(page, 0.5); await poured(page, false); await expect(page.locator('.ab-room')).toHaveCSS('opacity', '1'); // still for those who ask for less motion
 });
 

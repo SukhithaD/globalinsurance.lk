@@ -72,8 +72,8 @@ function measure() {
   const s = section.getBoundingClientRect(), r = room.getBoundingClientRect(), t = title.getBoundingClientRect(), css = getComputedStyle(photos[0]), top = t.bottom - s.top - 6, high = r.bottom - t.bottom + 30;
   scene = { room: [r.width, high], card: [parseFloat(css.width), parseFloat(css.height)], point: [r.width / 2, 0], gap: parseFloat(getComputedStyle(columns[0]).rowGap), middle: r.top + r.height / 2 - s.top - top, corner: parseFloat(css.borderRadius) };
   canvas.style.top = `${top}px`; canvas.style.height = `${high}px`;
-  // from the moment the title is on screen until the wall stands in the middle; always finished before the page ends
-  const at = t.top + scrollY, end = document.documentElement.scrollHeight - innerHeight; to = Math.min(at - innerHeight * 0.26, end - 24); from = to - Math.min(innerHeight * 0.56, 620);
+  // from the moment the title is on screen until the whole wall is; always finished before the page ends
+  const at = t.top + scrollY, end = document.documentElement.scrollHeight - innerHeight; to = Math.min(at - innerHeight * 0.26, r.bottom + scrollY - innerHeight, end - 24); from = to - Math.min(innerHeight * 0.56, 620);
 }
 const wanted = () => 1 - clamp((scrollY - from) / (to - from), 0, 1);
 function pour(gone: number) {
